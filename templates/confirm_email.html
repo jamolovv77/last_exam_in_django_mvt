@@ -1,34 +1,47 @@
 {% load static %}
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tg">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Тасдиқи Email</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17130f">
+    <title>Тасдиқи email · SAIDGOLD</title>
     <link rel="stylesheet" href="{% static 'home.css' %}">
 </head>
-<body>
-<main class="page">
-    <section class="card">
-        <div class="icon">✉️</div>
-        <h1>Коди тасдиқ</h1>
-        <p>Коди 5-рақамаи email-ро ворид кунед.</p>
+<body class="auth-page">
+    <div class="auth-grain" aria-hidden="true"></div>
+    <a class="auth-brand" href="{% url 'registration-entry' %}">
+        <span class="auth-brand-mark">S</span>
+        <span>SAIDGOLD<small>ҶАВОҲИРОТИ ИНТИХОБӢ · ДУШАНБЕ</small></span>
+    </a>
+    <main class="auth-layout auth-layout-login">
+        <section class="auth-story" aria-label="Тасдиқи ҳисоб">
+            <span class="auth-orbit auth-orbit-one" aria-hidden="true"></span>
+            <span class="auth-orbit auth-orbit-two" aria-hidden="true"></span>
+            <p class="auth-eyebrow"><i></i> ҚАДАМИ ОХИРИНИ САБТИ НОМ</p>
+            <h1>Ҳисобатонро<br><em>тасдиқ кунед.</em></h1>
+            <p class="auth-story-copy">Рамзи панҷрақамаи ба email фиристодашударо нависед. Баъд коллексия барои тамошо кушода мешавад.</p>
+            <div class="auth-story-seal"><span>✉</span><small>РАМЗИ<br>ЯКДАФЪА</small></div>
+        </section>
+        <section class="auth-card" aria-labelledby="authTitle">
+            <div class="auth-card-top"><span>SAIDGOLD · ДУШАНБЕ</span><span class="auth-live"><i></i> ТАСДИҚ</span></div>
+            <div class="auth-gem" aria-hidden="true">✳</div>
+            <p class="auth-kicker">БЕХАТАРИИ ҲИСОБ</p>
+            <h2 id="authTitle">Рамзи email</h2>
+            <p class="auth-intro">Рамзи панҷ рақамро ворид кунед. Он 10 дақиқа эътибор дорад.</p>
 
-        {% if error %}
-            <div class="error">{{ error }}</div>
-        {% endif %}
+            {% if error %}<div class="auth-error" role="alert">{{ error }}</div>{% endif %}
 
-        <form method="post">
-            {% csrf_token %}
-            <input name="code" maxlength="5" placeholder="12345" required>
-            <button type="submit">Тасдиқ кардан</button>
-        </form>
-    </section>
-</main>
-
-
-
-
-<script src="{% static 'script.js' %}" defer></script>
+            <form class="auth-form" method="post" action="{% url 'confirm_email' %}">
+                {% csrf_token %}
+                <label for="code">Рамзи тасдиқ</label>
+                <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="· · · · ·" autocomplete="one-time-code" aria-label="Рамзи панҷрақамаи email" required>
+                <button class="auth-submit" type="submit"><span>Тасдиқ ва идома</span><b aria-hidden="true">↗</b></button>
+            </form>
+            <p class="auth-switch"><a href="{% url 'registration' %}">Ба сабти ном баргаштан</a></p>
+            <p class="auth-footnote">Ҳисоби фаъол ба гурӯҳи мизоҷон дохил мешавад ва танҳо барои тамошост.</p>
+        </section>
+    </main>
+    <footer class="auth-footer"><span>SAIDGOLD · Душанбе</span><span>Садбарг Тиҷоратӣ Сентер · Ошёнаи 1</span></footer>
 </body>
 </html>

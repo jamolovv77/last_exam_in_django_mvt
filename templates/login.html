@@ -1,0 +1,50 @@
+{% load static %}
+<!doctype html>
+<html lang="tg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17130f">
+    <title>Воридшавӣ · SAIDGOLD</title>
+    <link rel="stylesheet" href="{% static 'home.css' %}">
+</head>
+<body class="auth-page">
+    <div class="auth-grain" aria-hidden="true"></div>
+    <a class="auth-brand" href="{% url 'registration-entry' %}">
+        <span class="auth-brand-mark">S</span>
+        <span>SAIDGOLD<small>ҶАВОҲИРОТИ ИНТИХОБӢ · ДУШАНБЕ</small></span>
+    </a>
+    <main class="auth-layout auth-layout-login">
+        <section class="auth-story" aria-label="Хуш омадед">
+            <span class="auth-orbit auth-orbit-one" aria-hidden="true"></span>
+            <span class="auth-orbit auth-orbit-two" aria-hidden="true"></span>
+            <p class="auth-eyebrow"><i></i> БА КОЛЛЕКСИЯ БАРГАРДЕД</p>
+            <h1>Дурахши<br><em>худро пайдо кунед.</em></h1>
+            <p class="auth-story-copy">Ба ҳисоб ворид шавед ва интихоби ҷавоҳироти SAIDGOLD-ро тамошо кунед.</p>
+            <div class="auth-story-seal"><span>SG</span><small>АЗ ДУШАНБЕ<br>БО МЕҲР</small></div>
+        </section>
+        <section class="auth-card" aria-labelledby="authTitle">
+            <div class="auth-card-top"><span>SAIDGOLD · ДУШАНБЕ</span><span class="auth-live"><i></i> ВОРИДШАВӢ</span></div>
+            <div class="auth-gem" aria-hidden="true">✳</div>
+            <p class="auth-kicker">БОЗ ХУШ ОМАДЕД</p>
+            <h2 id="authTitle">Ворид шавед</h2>
+            <p class="auth-intro">Email ё номи корбар ва рамзро ворид кунед.</p>
+
+            {% if error %}<div class="auth-error" role="alert">{{ error }}</div>{% endif %}
+
+            <form class="auth-form" method="post" action="{% url 'login' %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next|default:'' }}">
+                <label for="login">Email ё номи корбар</label>
+                <input id="login" name="login" value="{{ login|default:'' }}" placeholder="name@gmail.com" autocomplete="username" required>
+                <label for="password">Рамз</label>
+                <input id="password" type="password" name="password" placeholder="Рамзи ҳисоб" autocomplete="current-password" required>
+                <button class="auth-submit" type="submit"><span>Ворид шудан</span><b aria-hidden="true">↗</b></button>
+            </form>
+            <p class="auth-switch">Ҳисоб надоред? <a href="{% url 'registration' %}">Сабти ном кунед</a></p>
+            <p class="auth-footnote">Ҳисобҳои мизоҷон танҳо барои тамошои молҳо мебошанд.</p>
+        </section>
+    </main>
+    <footer class="auth-footer"><span>SAIDGOLD · Душанбе</span><span>Садбарг Тиҷоратӣ Сентер · Ошёнаи 1</span></footer>
+</body>
+</html>

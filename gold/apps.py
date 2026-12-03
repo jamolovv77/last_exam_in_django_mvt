@@ -2,4 +2,8 @@ from django.apps import AppConfig
 
 
 class GoldConfig(AppConfig):
-    name = 'gold'
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "gold"
+
+    def ready(self):
+        from . import signals  # noqa: F401

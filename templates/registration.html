@@ -1,32 +1,52 @@
 {% load static %}
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tg">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Сабти ном</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17130f">
+    <title>Сабти ном · SAIDGOLD</title>
     <link rel="stylesheet" href="{% static 'home.css' %}">
 </head>
-<body>
-<main class="page">
-    <section class="card">
-        <div class="icon">💎</div>
-        <h1>Сабти ном</h1>
-        <p>Барои идома маълумоти худро ворид кунед.</p>
+<body class="auth-page">
+    <div class="auth-grain" aria-hidden="true"></div>
+    <a class="auth-brand" href="{% url 'registration-entry' %}">
+        <span class="auth-brand-mark">S</span>
+        <span>SAIDGOLD<small>ҶАВОҲИРОТИ ИНТИХОБӢ · ДУШАНБЕ</small></span>
+    </a>
+    <main class="auth-layout">
+        <section class="auth-story" aria-label="Дар бораи мағоза">
+            <span class="auth-orbit auth-orbit-one" aria-hidden="true"></span>
+            <span class="auth-orbit auth-orbit-two" aria-hidden="true"></span>
+            <p class="auth-eyebrow"><i></i> ЗЕБОӢ, БОҚӢ МЕМОНАД</p>
+            <h1>Ҳар ҷило<br><em>достони худ дорад.</em></h1>
+            <p class="auth-story-copy">Ба коллексияи SAIDGOLD ворид шавед. Маҳсулотро бинед ва маълумоти вазну нархро аз мағоза санҷед.</p>
+            <div class="auth-story-seal"><span>585</span><small>ИНТИХОБИ<br>НАРМУ НОЗУК</small></div>
+        </section>
+        <section class="auth-card" aria-labelledby="authTitle">
+            <div class="auth-card-top"><span>SAIDGOLD · ДУШАНБЕ</span><span class="auth-live"><i></i> ХУШ ОМАДЕД</span></div>
+            <div class="auth-gem" aria-hidden="true">✳</div>
+            <p class="auth-kicker">ҚАДАМИ АВВАЛ</p>
+            <h2 id="authTitle">Сабти ном</h2>
+            <p class="auth-intro">Ҳисоб созед, то коллексияро тамошо кунед.</p>
 
-        {% if error %}
-            <div class="error">{{ error }}</div>
-        {% endif %}
+            {% if error %}<div class="auth-error" role="alert">{{ error }}</div>{% endif %}
 
-        <form method="post" action="{% url 'registration' %}">
-            {% csrf_token %}
-            <input name="username" value="{{ username|default:'' }}" placeholder="Номи корбар" minlength="3" maxlength="150" required>
-            <input type="email" name="email" value="{{ email|default:'' }}" placeholder="Email" autocomplete="email" required>
-            <input type="password" name="password" placeholder="Парол" required>
-            <button type="submit">Идома додан</button>
-        </form>
-    </section>
-</main>
-<script src="{% static 'script.js' %}" defer></script>
+            <form class="auth-form" method="post" action="{% url 'registration' %}" data-registration-form novalidate>
+                {% csrf_token %}
+                <div class="auth-error" id="registrationError" role="alert" aria-live="polite" hidden></div>
+                <label for="username">Номи шумо</label>
+                <input id="username" name="username" value="{{ username|default:'' }}" placeholder="Масалан, Мадина" minlength="3" maxlength="150" autocomplete="name" required>
+                <label for="email">Email</label>
+                <input id="email" type="email" name="email" value="{{ email|default:'' }}" placeholder="name@gmail.com" autocomplete="email" required>
+                <label for="password">Рамз</label>
+                <input id="password" type="password" name="password" placeholder="Рамзи худро созед" autocomplete="new-password" minlength="8" required>
+                <button class="auth-submit" type="submit"><span>Сохтани ҳисоб</span><b aria-hidden="true">↗</b></button>
+            </form>
+            <p class="auth-switch">Аллакай ҳисоб доред? <a href="{% url 'login' %}">Ворид шавед</a></p>
+            <p class="auth-footnote">Пас аз сабти ном, ҳисоб ба гурӯҳи тамошобинон дохил мешавад.</p>
+        </section>
+    </main>
+    <footer class="auth-footer"><span>SAIDGOLD · Душанбе</span><span>Садбарг Тиҷоратӣ Сентер · Ошёнаи 1</span></footer>
 </body>
 </html>

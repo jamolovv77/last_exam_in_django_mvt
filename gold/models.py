@@ -65,6 +65,3 @@ class Product(models.Model):
             return self.price * (100 - self.discount_percent) / 100
         return self.price
 
-    @property
-    def whatsapp_url(self):
-        return f"https://wa.me/992918701001?text=Салом, ман ба {self.name} таваҷҷӯҳ дорам."

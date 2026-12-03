@@ -2,11 +2,69 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   const store = {
-    whatsapp: "992918701001",
     currency: "tg-TJ",
     favoritesKey: "saidgold-favorites",
     themeKey: "saidgold-mode",
   };
+
+  setupRegistrationValidation();
+
+  function setupRegistrationValidation() {
+    const form = document.querySelector("[data-registration-form]");
+    if (!form) return;
+
+    const username = form.querySelector('[name="username"]');
+    const email = form.querySelector('[name="email"]');
+    const password = form.querySelector('[name="password"]');
+    const errorBox = form.querySelector("#registrationError");
+
+    if (!username || !email || !password || !errorBox) return;
+
+    function validationError() {
+      if (username.value.trim().length < 3) {
+        return { field: username, message: "Номи корбар бояд камаш 3 ҳарф дошта бошад." };
+      }
+      if (!email.value.trim() || !email.checkValidity()) {
+        return { field: email, message: "Email-ро дуруст ворид кунед." };
+      }
+      if (password.value.length < 8) {
+        return { field: password, message: "Рамз бояд камаш 8 аломат дошта бошад." };
+      }
+      return null;
+    }
+
+    form.addEventListener("submit", (event) => {
+      username.value = username.value.trim();
+      const error = validationError();
+      if (!error) {
+        errorBox.hidden = true;
+        errorBox.textContent = "";
+        return;
+      }
+
+      event.preventDefault();
+      errorBox.textContent = error.message;
+      errorBox.hidden = false;
+      form.querySelectorAll("[aria-invalid='true']").forEach((field) => {
+        field.removeAttribute("aria-invalid");
+      });
+      error.field.setAttribute("aria-invalid", "true");
+      error.field.focus();
+    });
+
+    form.addEventListener("input", (event) => {
+      if (event.target.matches("[aria-invalid='true']")) {
+        event.target.removeAttribute("aria-invalid");
+      }
+      const error = validationError();
+      if (!error) {
+        errorBox.hidden = true;
+        errorBox.textContent = "";
+      } else if (!errorBox.hidden) {
+        errorBox.textContent = error.message;
+      }
+    });
+  }
 
   const sampleCategories = [
     {
@@ -202,6 +260,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let selectedCategory = "all";
   let favorites = readStorage(store.favoritesKey, []);
   let toastTimer;
+  let revealObserver;
+  let revealInitialized = false;
 
   let products = categories.flatMap((category) =>
     category.products.map((name, index) => {
@@ -256,10 +316,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  function whatsappUrl(message) {
-    return `https://wa.me/${store.whatsapp}?text=${encodeURIComponent(message)}`;
-  }
-
   function showToast(message) {
     elements.toast.textContent = message;
     elements.toast.classList.add("show");
@@ -286,6 +342,8 @@ document.addEventListener("DOMContentLoaded", () => {
         </button>`;
       })
       .join("");
+
+    observeRevealTargets(elements.categories);
   }
 
   function renderFilters() {
@@ -306,7 +364,6 @@ document.addEventListener("DOMContentLoaded", () => {
   function productCard(product, index) {
     const saved = favorites.includes(product.id);
     const safeName = escapeHtml(product.name);
-    const message = `Салом, дар бораи ${product.name} ва нархи воқеияш маълумот мехоҳам.`;
 
     return `
       <article class="product" style="--delay:${Math.min(index, 11) * 45}ms">
@@ -326,8 +383,6 @@ document.addEventListener("DOMContentLoaded", () => {
             <button class="detail-button" data-open="${product.id}">
               Тафсилот <span aria-hidden="true">↗</span>
             </button>
-            <a class="quick-order" href="${whatsappUrl(message)}"
-              target="_blank" rel="noopener noreferrer">WhatsApp</a>
             <button class="favorite-button ${saved ? "saved" : ""}"
               data-favorite="${product.id}" aria-label="${saved ? "Аз дӯстдоштаҳо хориҷ кардан" : "Ба дӯстдоштаҳо илова кардан"}"
               aria-pressed="${saved}">${saved ? "♥" : "♡"}</button>
@@ -397,7 +452,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const product = products.find(({ id }) => id === productId);
     if (!product) return;
 
-    const message = `Салом, дар бораи ${product.name} ва нархи воқеии он маълумот медиҳед?`;
     elements.modalContent.innerHTML = `
       <div class="detail-layout">
         <img src="${product.image}" alt="${escapeHtml(product.name)}">
@@ -411,8 +465,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <span>${product.isSample ? "Нархи намунавӣ" : "Нарх"}<b>${formatPrice(product.price)}</b></span>
           </div>
           <p class="detail-disclaimer">Нарх ва вазни воқеиро дар мағоза тасдиқ кунед.</p>
-          <a class="gold-button" href="${whatsappUrl(message)}"
-            target="_blank" rel="noopener noreferrer">Пурсидан аз мағоза ↗</a>
+          <p class="detail-view-only">Ин сомона барои тамошои коллексия аст; фармоиши онлайн дастрас нест.</p>
         </div>
       </div>`;
 
@@ -471,16 +524,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function setupRevealAnimations() {
-    const revealTargets = document.querySelectorAll(
-      ".hero-copy, .hero-visual, .category-card, .section-heading, .story-photo, .address-card",
-    );
-
     if (!("IntersectionObserver" in window)) {
-      revealTargets.forEach((element) => element.classList.add("revealed"));
+      revealInitialized = true;
+      observeRevealTargets(document);
       return;
     }
 
-    const observer = new IntersectionObserver(
+    revealObserver = new IntersectionObserver(
       (entries, currentObserver) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
@@ -491,7 +541,72 @@ document.addEventListener("DOMContentLoaded", () => {
       { threshold: 0.12 },
     );
 
-    revealTargets.forEach((element) => observer.observe(element));
+    revealInitialized = true;
+    observeRevealTargets(document);
+  }
+
+  function observeRevealTargets(root) {
+    if (!revealInitialized) return;
+    const selector = [
+      ".hero-copy", ".hero-visual", ".category-card", ".section-heading",
+      ".benefits > div", ".story-photo", ".story > div:not(.story-photo)",
+      ".address-card", ".contact-inner > div", ".catalog-tools", ".sample-note",
+    ].join(",");
+    const targets = root.matches?.(selector)
+      ? [root, ...root.querySelectorAll(selector)]
+      : root.querySelectorAll(selector);
+
+    targets.forEach((element, index) => {
+      if (element.classList.contains("revealed")) return;
+      element.style.setProperty("--reveal-delay", `${Math.min(index % 8, 7) * 45}ms`);
+      if (revealObserver) revealObserver.observe(element);
+      else element.classList.add("revealed");
+    });
+  }
+
+  function setupMotionEffects() {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let scrollFrame = 0;
+
+    function updateScrollProgress() {
+      scrollFrame = 0;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+      document.body.style.setProperty("--scroll-progress", String(progress));
+    }
+
+    function requestProgressUpdate() {
+      if (!scrollFrame) scrollFrame = window.requestAnimationFrame(updateScrollProgress);
+    }
+
+    if (!reduceMotion.matches) {
+      window.addEventListener("scroll", requestProgressUpdate, { passive: true });
+      window.addEventListener("resize", requestProgressUpdate, { passive: true });
+      updateScrollProgress();
+    }
+
+    if (reduceMotion.matches || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      return;
+    }
+
+    const hero = document.querySelector(".hero-visual");
+    hero?.addEventListener("pointermove", (event) => {
+      const bounds = hero.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+      const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+      hero.style.setProperty("--tilt-x", `${x * 5}deg`);
+      hero.style.setProperty("--tilt-y", `${y * -5}deg`);
+      hero.classList.add("is-tilting");
+    });
+    hero?.addEventListener("pointerleave", () => hero.classList.remove("is-tilting"));
+
+    elements.products.addEventListener("pointermove", (event) => {
+      const image = event.target.closest(".product-image");
+      if (!image) return;
+      const bounds = image.getBoundingClientRect();
+      image.style.setProperty("--shine-x", `${event.clientX - bounds.left}px`);
+      image.style.setProperty("--shine-y", `${event.clientY - bounds.top}px`);
+    });
   }
 
   function loadStoreProducts() {
@@ -583,5 +698,6 @@ document.addEventListener("DOMContentLoaded", () => {
   setupTheme();
   setupMobileMenu();
   setupRevealAnimations();
+  setupMotionEffects();
   loadStoreProducts();
 });
