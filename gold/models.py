@@ -1,7 +1,6 @@
 from django.db import models
 
 from django.conf import settings
-from django.urls import reverse
 
 
 class Category(models.Model):
@@ -56,10 +55,6 @@ class Product(models.Model):
     def __str__(self):
         return self.name
 
-    def get_absolute_url(self):
-        return reverse("product-detail", kwargs={"slug": self.slug})
-
-    @property
     def final_price(self):
         if self.is_discounted and self.discount_percent:
             return self.price * (100 - self.discount_percent) / 100

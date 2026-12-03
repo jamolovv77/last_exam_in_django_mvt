@@ -36,11 +36,11 @@
                 {% csrf_token %}
                 <div class="auth-error" id="registrationError" role="alert" aria-live="polite" hidden></div>
                 <label for="username">Номи шумо</label>
-                <input id="username" name="username" value="{{ username|default:'' }}" placeholder="Масалан, Мадина" minlength="3" maxlength="150" autocomplete="name" required>
+                <input id="username" name="username" value="{{ username|default:'' }}" placeholder="Масалан, Мадина" maxlength="150" autocomplete="name" required>
                 <label for="email">Email</label>
                 <input id="email" type="email" name="email" value="{{ email|default:'' }}" placeholder="name@gmail.com" autocomplete="email" required>
                 <label for="password">Рамз</label>
-                <input id="password" type="password" name="password" placeholder="Рамзи худро созед" autocomplete="new-password" minlength="8" required>
+                <input id="password" type="password" name="password" placeholder="Рамзи худро созед" autocomplete="new-password" required>
                 <button class="auth-submit" type="submit"><span>Сохтани ҳисоб</span><b aria-hidden="true">↗</b></button>
             </form>
             <p class="auth-switch">Аллакай ҳисоб доред? <a href="{% url 'login' %}">Ворид шавед</a></p>

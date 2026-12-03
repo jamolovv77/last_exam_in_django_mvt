@@ -1,7 +1,7 @@
 from django.urls import path
 from .views import (
     registration, confirm_email, sign_in, sign_out, home, catalog,
-    product_detail, product_api,
+    product_detail,
 )
 
 urlpatterns =[
@@ -12,6 +12,5 @@ urlpatterns =[
     path("logout/", sign_out, name="logout"),
     path("home/", home, name="home"),
     path("catalog/", catalog, name="catalog"),
-    path("product/<slug:slug>/", product_detail, name="product-detail"),
-    path("api/products/", product_api, name="product-api"),
+    path("product/<int:product_id>/", product_detail, name="product-detail"),
 ]

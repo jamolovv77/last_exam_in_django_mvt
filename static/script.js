@@ -21,14 +21,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!username || !email || !password || !errorBox) return;
 
     function validationError() {
-      if (username.value.trim().length < 3) {
-        return { field: username, message: "Номи корбар бояд камаш 3 ҳарф дошта бошад." };
+      if (!username.value.trim()) {
+        return { field: username, message: "Номро ворид кунед." };
+      }
+      if (!password.value) {
+        return { field: password, message: "Рамзро ворид кунед." };
       }
       if (!email.value.trim() || !email.checkValidity()) {
         return { field: email, message: "Email-ро дуруст ворид кунед." };
-      }
-      if (password.value.length < 8) {
-        return { field: password, message: "Рамз бояд камаш 8 аломат дошта бошад." };
       }
       return null;
     }
@@ -237,8 +237,26 @@ document.addEventListener("DOMContentLoaded", () => {
     },
   ];
 
-  let categories = sampleCategories;
+  const fallbackCategoryNames = [
+    ["rings", "Ангуштарин"], ["bracelets", "Дастпона"],
+    ["earrings", "Гӯшвора"], ["sets", "Гарнитур"],
+    ["pendants", "Овеза"], ["chains", "Занҷир"],
+    ["watches", "Соат ва ороиш"],
+  ];
 
+  const databaseCategories = Array.from(document.querySelectorAll("[data-category-source]"))
+    .map((item, index) => ({
+      ...sampleCategories[index % sampleCategories.length],
+      id: item.dataset.slug,
+      name: item.dataset.name,
+      english: item.dataset.name.toUpperCase(),
+    }));
+
+  const categoryMap = new Map(databaseCategories.map((category) => [category.id, category]));
+  sampleCategories.forEach((sample) => {
+    if (!categoryMap.has(sample.id)) categoryMap.set(sample.id, sample);
+  });
+  let categories = Array.from(categoryMap.values());
   const elements = {
     categories: document.querySelector("#categoryGrid"),
     products: document.querySelector("#productGrid"),
@@ -263,27 +281,82 @@ document.addEventListener("DOMContentLoaded", () => {
   let revealObserver;
   let revealInitialized = false;
 
-  let products = categories.flatMap((category) =>
-    category.products.map((name, index) => {
-      const weight = category.baseWeight + index * 0.37;
+  const databaseProducts = Array.from(document.querySelectorAll("[data-product-source]")).map((item) => {
+    const category = categories.find(({ id }) => id === item.dataset.categoryId);
+    const originalPrice = Number(item.dataset.price || 0);
+    const discount = Number(item.dataset.discountPercent || 0);
 
-      return {
-        id: `${category.id}-${index + 1}`,
-        name,
-        categoryId: category.id,
-        categoryName: category.name,
-        purity: "585",
-        weight: weight.toFixed(2),
-        price: category.basePrice + index * 375,
-        image: makeImageUrl(category.productImages[index], 640),
-        description:
-          `Модели намунавии SAIDGOLD аз категорияи «${category.name}». ` +
-          "Вазн ва нарх барои намоиши сайт сохта шудаанд; маълумоти воқеиро аз мағоза тасдиқ кунед.",
-        isSample: true,
-      };
-    }),
+    return {
+      id: item.dataset.id,
+      pk: item.dataset.id,
+      name: item.dataset.name,
+      slug: item.dataset.slug,
+      category: {
+        id: item.dataset.categoryId,
+        slug: item.dataset.categorySlug,
+        name: item.dataset.categoryName,
+      },
+      categoryId: item.dataset.categoryId,
+      categoryName: item.dataset.categoryName,
+      seller: item.dataset.seller,
+      description: item.dataset.description,
+      price: originalPrice,
+      weight_grams: item.dataset.weight || "",
+      purity: item.dataset.purity,
+      size: item.dataset.size,
+      image: item.dataset.image || makeImageUrl((category || sampleCategories[0]).image, 640),
+      is_discounted: item.dataset.discounted === "true",
+      discount_percent: discount,
+      is_published: true,
+      is_available: true,
+      views_count: Number(item.dataset.views || 0),
+      created_at: item.dataset.created,
+      updated_at: item.dataset.updated,
+      price: item.dataset.discounted === "true" && discount
+        ? originalPrice * (100 - discount) / 100
+        : originalPrice,
+      image: item.dataset.image || makeImageUrl((category || sampleCategories[0]).image, 640),
+      description: item.dataset.description || `Маҳсулоти категорияи «${item.dataset.categoryName}».`,
+      isSample: false,
+    };
+  });
+
+  const sampleProducts = categories.flatMap((category) =>
+    category.products.map((name, index) => ({
+      id: `${category.id}-${index + 1}`,
+      name,
+      slug: `${category.id}-${index + 1}`,
+      category: { id: category.id, name: category.name },
+      seller: "SAIDGOLD",
+      description: `Маҳсулоти намунавии «${name}» аз категорияи «${category.name}».`,
+      price: category.basePrice + index * 375,
+      weight_grams: (category.baseWeight + index * 0.37).toFixed(2),
+      purity: "585",
+      size: "",
+      image: makeImageUrl(category.productImages[index % category.productImages.length], 640),
+      is_discounted: false,
+      discount_percent: 0,
+      is_published: true,
+      is_available: true,
+      views_count: 0,
+      created_at: "",
+      updated_at: "",
+      final_price: category.basePrice + index * 375,
+      isSample: true,
+    })),
   );
 
+  const productsFromModels = databaseProducts.length ? databaseProducts : sampleProducts;
+  let products = productsFromModels.map((item) => ({
+    ...item,
+    categoryId: item.categoryId || item.category.id,
+    categoryName: item.categoryName || item.category.name,
+    purity: item.purity,
+    weight: item.weight || item.weight_grams || "—",
+    price: item.final_price || item.price,
+    image: item.image || makeImageUrl(sampleCategories[0].image, 640),
+    isSample: Boolean(item.isSample),
+  }));
   function readStorage(key, fallback) {
     try {
       const value = JSON.parse(localStorage.getItem(key));
@@ -609,59 +682,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  function loadStoreProducts() {
-    fetch("/api/products/")
-      .then((response) => response.ok ? response.json() : null)
-      .then((data) => {
-        if (!data || !data.products || data.products.length === 0) return;
-
-        categories = data.categories.map((item, index) => {
-          const sample = sampleCategories[index % sampleCategories.length];
-          return {
-            ...sample,
-            id: item.slug,
-            name: item.name,
-            english: item.name.toUpperCase(),
-          };
-        });
-
-        products = data.products.map((item) => {
-          const categoryId = item["category__slug"];
-          const categoryName = item["category__name"];
-          const category = categories.find((group) => group.id === categoryId);
-          const originalPrice = Number(item.price);
-          const discount = Number(item.discount_percent || 0);
-          const price = item.is_discounted && discount
-            ? originalPrice * (100 - discount) / 100
-            : originalPrice;
-
-          return {
-            id: String(item.id),
-            name: item.name,
-            categoryId,
-            categoryName,
-            purity: item.purity,
-            weight: item.weight_grams || "—",
-            price,
-            image: item.image
-              ? `/media/${item.image}`
-              : makeImageUrl((category || sampleCategories[0]).image, 640),
-            description: item.description || `Маҳсулоти категорияи «${categoryName}».`,
-            isSample: false,
-          };
-        });
-
-        document.querySelector(".sample-note").lastChild.textContent =
-          " Нарху вазн аз маълумоти мағоза гирифта мешаванд; пеш аз харид тасдиқ кунед.";
-        renderCategories();
-        renderFilters();
-        renderProducts();
-      })
-      .catch(() => {
-        // If the database is unavailable, keep the example products on screen.
-      });
-  }
-
   elements.categories.addEventListener("click", (event) => {
     const card = event.target.closest("[data-category]");
     if (card) selectCategory(card.dataset.category);
@@ -699,5 +719,4 @@ document.addEventListener("DOMContentLoaded", () => {
   setupMobileMenu();
   setupRevealAnimations();
   setupMotionEffects();
-  loadStoreProducts();
 });

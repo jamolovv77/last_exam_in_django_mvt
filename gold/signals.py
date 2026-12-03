@@ -16,9 +16,16 @@ def create_store_roles(sender, **kwargs):
     if sender.label != "gold":
         return
 
-    admin_group, _ = Group.objects.get_or_create(name=ADMIN_GROUP)
-    manager_group, _ = Group.objects.get_or_create(name=PRODUCT_MANAGER_GROUP)
-    Group.objects.get_or_create(name=CUSTOMER_GROUP)
+    admin_group = Group.objects.filter(name=ADMIN_GROUP).first()
+    if admin_group is None:
+        admin_group = Group.objects.create(name=ADMIN_GROUP)
+
+    manager_group = Group.objects.filter(name=PRODUCT_MANAGER_GROUP).first()
+    if manager_group is None:
+        manager_group = Group.objects.create(name=PRODUCT_MANAGER_GROUP)
+
+    if not Group.objects.filter(name=CUSTOMER_GROUP).exists():
+        Group.objects.create(name=CUSTOMER_GROUP)
 
     # Full Django admin permissions belong only to trusted admin accounts.
     admin_group.permissions.add(*Permission.objects.all())
