@@ -1,0 +1,32 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сабти ном</title>
+    <link rel="stylesheet" href="{% static 'home.css' %}">
+</head>
+<body>
+<main class="page">
+    <section class="card">
+        <div class="icon">💎</div>
+        <h1>Сабти ном</h1>
+        <p>Барои идома маълумоти худро ворид кунед.</p>
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <form method="post" action="{% url 'registration' %}">
+            {% csrf_token %}
+            <input name="username" value="{{ username|default:'' }}" placeholder="Номи корбар" minlength="3" maxlength="150" required>
+            <input type="email" name="email" value="{{ email|default:'' }}" placeholder="Email" autocomplete="email" required>
+            <input type="password" name="password" placeholder="Парол" required>
+            <button type="submit">Идома додан</button>
+        </form>
+    </section>
+</main>
+<script src="{% static 'script.js' %}" defer></script>
+</body>
+</html>
