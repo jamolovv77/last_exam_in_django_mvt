@@ -1,12 +1,12 @@
-import secrets
-import string
-import time
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group
 from django.core.mail import send_mail
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+import secrets
+import string
+import time
 
 from .models import Category, Product
 from .roles import CUSTOMER_GROUP
@@ -163,7 +163,7 @@ def home(request):
         "products": products,"categories": categories,
     })
 
-
+# in bROI POISK AST   VA SAHIFAAWRO NIWON MEDIHAD KATLOHG
 @login_required(login_url="registration-entry")
 def catalog(request):
     products = Product.objects.filter(
@@ -189,7 +189,7 @@ def catalog(request):
 def product_detail(request, product_id):
     product = get_object_or_404(Product, pk=product_id, is_published=True)
     Product.objects.filter(pk=product.pk).update(
-        views_count=product.views_count + 1
+        views_count=product.views_count +1
     )
     return render(request, "home.html", {"product": product,"products": [product],"categories": Category.objects.filter(is_active=True),
     })
