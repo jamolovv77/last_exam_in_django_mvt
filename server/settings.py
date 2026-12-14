@@ -16,7 +16,8 @@ def env_list(name, default=""):
 
 
 DEBUG = env_bool("DEBUG", True)
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "")
+# DJANGO_SECRET_KEY, or SECRET_KEY (the name the existing Render service uses).
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY") or os.getenv("SECRET_KEY", "")
 if not SECRET_KEY:
     if DEBUG:
         SECRET_KEY = "local-development-key-only"
