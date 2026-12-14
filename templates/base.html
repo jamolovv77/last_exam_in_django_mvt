@@ -1,0 +1,35 @@
+{% load static %}<!doctype html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}SAIDGOLD — Ҷавоҳироти тиллоӣ дар Душанбе{% endblock %}</title>
+  <meta name="description" content="{% block description %}SAIDGOLD — мағозаи ҷавоҳироти тиллоӣ дар Душанбе, Садбарг Тиҷоратӣ Сентер. Ангуштарин, гарданбанд, гӯшвора, дастпона ва гарнитур аз тиллои 585 ва 750. Аз соли {{ site.founded }}.{% endblock %}">
+  <meta name="theme-color" content="#0c0a08">
+  <meta name="color-scheme" content="dark light">
+  <link rel="canonical" href="{{ request.build_absolute_uri }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SAIDGOLD">
+  <meta property="og:locale" content="tg_TJ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="{% block og_title %}SAIDGOLD — Ҷавоҳироти тиллоӣ дар Душанбе{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Ҷавоҳироти тиллоӣ бо тарҳи нозук. Садбарг Тиҷоратӣ Сентер, Душанбе.{% endblock %}">
+  <meta property="og:url" content="{{ request.build_absolute_uri }}">
+  <meta property="og:image" content="{% block og_image %}https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=1200&h=630&q=80{% endblock %}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+  <link rel="icon" href="{% static 'favicon.ico' %}" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  {# Fonts load without blocking the page; system fonts show until they arrive. #}
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap"></noscript>
+  <script>document.documentElement.classList.add("js");setTimeout(function(){if(!window.__saidgoldReady)document.documentElement.classList.remove("js")},3000);</script>
+  {% block styles %}<link rel="stylesheet" href="{% static 'css/main.css' %}">{% endblock %}
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}" data-whatsapp="{{ site.whatsapp }}" data-founded="{{ site.founded }}" data-phone1="{{ site.phone_primary_display }}" data-phone2="{{ site.phone_secondary_display }}">
+{% block body %}{% endblock %}
+</body>
+</html>

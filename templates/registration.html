@@ -1,52 +1,30 @@
-{% load static %}
-<!doctype html>
-<html lang="tg">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#17130f">
-    <title>Сабти ном · SAIDGOLD</title>
-    <link rel="stylesheet" href="{% static 'home.css' %}">
-</head>
-<body class="auth-page">
-    <div class="auth-grain" aria-hidden="true"></div>
-    <a class="auth-brand" href="{% url 'registration-entry' %}">
-        <span class="auth-brand-mark">S</span>
-        <span>SAIDGOLD<small>ҶАВОҲИРОТИ ИНТИХОБӢ · ДУШАНБЕ</small></span>
-    </a>
-    <main class="auth-layout">
-        <section class="auth-story" aria-label="Дар бораи мағоза">
-            <span class="auth-orbit auth-orbit-one" aria-hidden="true"></span>
-            <span class="auth-orbit auth-orbit-two" aria-hidden="true"></span>
-            <p class="auth-eyebrow"><i></i> ЗЕБОӢ, БОҚӢ МЕМОНАД</p>
-            <h1>Ҳар ҷило<br><em>достони худ дорад.</em></h1>
-            <p class="auth-story-copy">Ба коллексияи SAIDGOLD ворид шавед. Маҳсулотро бинед ва маълумоти вазну нархро аз мағоза санҷед.</p>
-            <div class="auth-story-seal"><span>585</span><small>ИНТИХОБИ<br>НАРМУ НОЗУК</small></div>
-        </section>
-        <section class="auth-card" aria-labelledby="authTitle">
-            <div class="auth-card-top"><span>SAIDGOLD · ДУШАНБЕ</span><span class="auth-live"><i></i> ХУШ ОМАДЕД</span></div>
-            <div class="auth-gem" aria-hidden="true">✳</div>
-            <p class="auth-kicker">ҚАДАМИ АВВАЛ</p>
-            <h2 id="authTitle">Сабти ном</h2>
-            <p class="auth-intro">Ҳисоб созед, то коллексияро тамошо кунед.</p>
+{% extends "auth_base.html" %}
 
-            {% if error %}<div class="auth-error" role="alert">{{ error }}</div>{% endif %}
+{% block title %}Сабти ном · SAIDGOLD{% endblock %}
+{% block story %}<span data-i18n-html="auth.storyReg">Ҳар ҷило <em>достони худ дорад.</em></span>{% endblock %}
 
-            <form class="auth-form" method="post" action="{% url 'registration' %}" data-registration-form novalidate>
-                {% csrf_token %}
-                <div class="auth-error" id="registrationError" role="alert" aria-live="polite" hidden></div>
-                <label for="username">Номи шумо</label>
-                <input id="username" name="username" value="{{ username|default:'' }}" placeholder="Масалан, Мадина" maxlength="150" autocomplete="name" required>
-                <label for="email">Email</label>
-                <input id="email" type="email" name="email" value="{{ email|default:'' }}" placeholder="name@gmail.com" autocomplete="email" required>
-                <label for="password">Рамз</label>
-                <input id="password" type="password" name="password" placeholder="Рамзи худро созед" autocomplete="new-password" required>
-                <button class="auth-submit" type="submit"><span>Сохтани ҳисоб</span><b aria-hidden="true">↗</b></button>
-            </form>
-            <p class="auth-switch">Аллакай ҳисоб доред? <a href="{% url 'login' %}">Ворид шавед</a></p>
-            <p class="auth-footnote">Пас аз сабти ном, ҳисоб ба гурӯҳи тамошобинон дохил мешавад.</p>
-        </section>
-    </main>
-    <footer class="auth-footer"><span>SAIDGOLD · Душанбе</span><span>Садбарг Тиҷоратӣ Сентер · Ошёнаи 1</span></footer>
-</body>
-</html>
+{% block card %}
+<h2 id="authTitle" data-i18n="auth.regTitle">Сабти ном</h2>
+<p class="auth-intro" data-i18n="auth.regIntro">Ҳисоб созед, то дӯстдоштаҳоро нигоҳ доред ва аз навигариҳои мағоза огоҳ шавед.</p>
+
+<div class="auth-error" id="authError" role="alert" {% if not error %}hidden{% endif %}>{{ error|default:"" }}</div>
+
+<form class="auth-form" method="post" action="{% url 'registration' %}" data-auth-form="registration" novalidate>
+  {% csrf_token %}
+  <label class="field"><span data-i18n="auth.name">Номи шумо</span>
+    <input id="username" name="username" value="{{ username|default:'' }}" maxlength="150" autocomplete="name" required placeholder="Масалан, Мадина" data-i18n-ph="form.namePh">
+  </label>
+  <label class="field"><span>Email</span>
+    <input id="email" type="email" name="email" value="{{ email|default:'' }}" autocomplete="email" required placeholder="name@gmail.com">
+  </label>
+  <label class="field"><span data-i18n="auth.password">Рамз</span>
+    <span class="password-field">
+      <input id="password" type="password" name="password" autocomplete="new-password" minlength="8" required>
+      <button type="button" class="pw-toggle" aria-label="Нишон додани рамз" data-i18n-aria="auth.showPw" aria-pressed="false"><svg aria-hidden="true"><use href="#i-eye"></use></svg></button>
+    </span>
+    <small class="field-hint" data-i18n="auth.passwordHint">Камаш 8 аломат, на танҳо рақамҳо.</small>
+  </label>
+  <button class="btn btn-gold btn-lg btn-block" type="submit"><span data-i18n="auth.create">Сохтани ҳисоб</span><svg aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+</form>
+<p class="auth-switch"><span data-i18n="auth.haveAccount">Аллакай ҳисоб доред?</span> <a href="{% url 'login' %}" data-i18n="auth.signIn">Ворид шавед</a></p>
+{% endblock %}

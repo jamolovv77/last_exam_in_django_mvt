@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/auth.css' %}">{% endblock %}
+{% block head_extra %}<meta name="robots" content="noindex">{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block body %}
+{% include "partials/icons.html" %}
+<header class="auth-top">
+  <a class="brand" href="{% url 'home' %}"><span class="brand-mark">S</span><span class="brand-text">SAIDGOLD<small data-i18n="brand.tag">Душанбе · аз {{ site.founded }}</small></span></a>
+  <div class="auth-top-actions">
+    <div class="lang-switch" role="group" aria-label="Забон / Язык">
+      <button type="button" data-lang="tg" aria-pressed="true">TJ</button>
+      <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+    </div>
+    <a class="chip-link" href="{% url 'home' %}"><span data-i18n="auth.back">Ба саҳифаи асосӣ</span></a>
+  </div>
+</header>
+
+<main class="auth-layout">
+  <section class="auth-story" aria-hidden="true">
+    <div class="auth-rings"><span></span><span></span></div>
+    <p class="eyebrow"><span class="dot"></span>SAIDGOLD</p>
+    <h1>{% block story %}{% endblock %}</h1>
+  </section>
+
+  <section class="auth-card" aria-labelledby="authTitle">
+    {% block card %}{% endblock %}
+  </section>
+</main>
+
+<footer class="auth-footer">
+  <span>© SAIDGOLD · Душанбе</span>
+  <a href="tel:{{ site.phone_primary }}">+992 {{ site.phone_primary_display }}</a>
+</footer>
+<script type="module" src="{% static 'js/auth.js' %}"></script>
+{% endblock %}

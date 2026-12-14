@@ -7,7 +7,15 @@ load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-DEBUG = os.getenv("DEBUG", "True").lower() in ("true", "1", "yes")
+def env_bool(name, default=False):
+    return os.getenv(name, str(default)).strip().lower() in ("true", "1", "yes", "on")
+
+
+def env_list(name, default=""):
+    return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
+
+
+DEBUG = env_bool("DEBUG", True)
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "")
 if not SECRET_KEY:
     if DEBUG:
@@ -18,9 +26,7 @@ if not SECRET_KEY:
 # Avoid Windows console-color registry checks in restricted desktop environments.
 LOGGING_CONFIG = None
 
-ALLOWED_HOSTS = os.getenv(
-    "ALLOWED_HOSTS", "127.0.0.1,localhost,.onrender.com").split(",")
-ALLOWED_HOSTS = [host.strip() for host in ALLOWED_HOSTS if host.strip()]
+ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "127.0.0.1,localhost,.onrender.com")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -57,6 +63,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "gold.context_processors.site",
             ],
         },
     },
@@ -79,7 +86,13 @@ if os.getenv("DATABASE_URL"):
         conn_health_checks=True,
     )
 
-AUTH_PASSWORD_VALIDATORS = []
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+     "OPTIONS": {"min_length": 8}},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
 
 LANGUAGE_CODE = "tg"
 TIME_ZONE = "Asia/Dushanbe"
@@ -97,20 +110,50 @@ if not DEBUG:
     STORAGES = {
         "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
         "staticfiles": {
-            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+            "BACKEND": "server.storage.StaticStorage",
         },
     }
-    CSRF_TRUSTED_ORIGINS = os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
+    CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True)
+    SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "0"))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", False)
+    SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
 
+X_FRAME_OPTIONS = "DENY"
+SESSION_COOKIE_HTTPONLY = True
+DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_HOST = "smtp.gmail.com"
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "abdullohj500@gmail.com")
-EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "dzwt cfec ittg uzyd")
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "home"
+
+# Email: credentials live ONLY in .env / server environment, never in code.
+EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp.gmail.com")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_TIMEOUT = 15
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER or "noreply@saidgold.tj")
+if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+else:
+    # No SMTP credentials: print emails (verification codes) to the console.
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+# Public business details shown on the site (override via .env).
+SITE = {
+    "name": "SAIDGOLD",
+    "founded": int(os.getenv("SITE_FOUNDED_YEAR", "1998")),
+    "phone_primary": os.getenv("SITE_PHONE_PRIMARY", "+992918701001"),
+    "phone_secondary": os.getenv("SITE_PHONE_SECONDARY", "+992930931001"),
+    "whatsapp": os.getenv("SITE_WHATSAPP", "992918701001"),
+    "telegram": os.getenv("SITE_TELEGRAM", ""),
+    "instagram": os.getenv("SITE_INSTAGRAM", ""),
+    "notify_email": os.getenv("SITE_NOTIFY_EMAIL", ""),
+    "show_samples": env_bool("SITE_SHOW_SAMPLES", True),
+}
