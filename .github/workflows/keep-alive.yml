@@ -1,0 +1,22 @@
+# Keeps the free Render instance awake: Render puts free web services to sleep
+# after 15 minutes without visitors, and waking up takes 25-60 seconds.
+# GitHub runs this every 10 minutes on its own servers (no computer needs to be on).
+name: Keep site awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+
+jobs:
+  ping:
+    # Only the repository Render deploys from should ping.
+    if: github.repository == 'jamolovv77/SAID-GOLD'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping SAIDGOLD
+        run: |
+          curl --fail --silent --show-error --max-time 120 --retry 3 --retry-delay 20 \
+            -o /dev/null -w "HTTP %{http_code} in %{time_total}s\n" \
+            https://saidgold-preview.onrender.com/robots.txt
