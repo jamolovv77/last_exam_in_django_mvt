@@ -1,5 +1,5 @@
 databases:
-  - name: saidgold-preview-db
+  - name: saidgold-store-db
     databaseName: saidgold
     user: saidgold_user
     plan: free
@@ -7,7 +7,7 @@ databases:
 
 services:
   - type: web
-    name: saidgold-preview
+    name: saidgold-store
     runtime: python
     plan: free
     region: frankfurt
@@ -24,10 +24,8 @@ services:
         value: .onrender.com
       - key: DATABASE_URL
         fromDatabase:
-          name: saidgold-preview-db
+          name: saidgold-store-db
           property: connectionString
-      - key: CSRF_TRUSTED_ORIGINS
-        value: https://saidgold-preview.onrender.com
       # Asked for in the Render dashboard on first deploy (never stored in git).
       - key: EMAIL_HOST_USER
         sync: false
