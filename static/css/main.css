@@ -568,39 +568,22 @@ p { margin: 0 0 1em; }
 /* 9. Tools -------------------------------------------------------------- */
 .tools { background: var(--bg-2); overflow: hidden; }
 .tools::before { content: ""; position: absolute; top: -20%; right: -10%; width: 50vw; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgb(214 166 80 / 10%), transparent 65%); pointer-events: none; }
-.tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
 .tool-card { display: grid; gap: 20px; align-content: start; margin: 0; padding: clamp(24px, 3vw, 36px); border: 1px solid var(--line); border-radius: calc(var(--radius) + 6px); background: var(--surface); }
+/* Calculator: fields on the left, the result as a tall panel on the right. */
+.calc-card { grid-template-columns: 1.15fr .85fr; gap: 24px clamp(24px, 4vw, 56px); }
+.calc-card .tool-head, .calc-fields { grid-column: 1; }
+.calc-fields { display: grid; gap: 20px; }
+.calc-card .calc-result { grid-column: 2; grid-row: 1 / span 2; align-content: center; padding: 30px; }
+.calc-card .tool-foot { grid-column: 1 / -1; }
+.calc-result strong.pop { animation: resultPop .45s var(--ease); }
 .tool-head { display: flex; gap: 16px; align-items: center; }
 .tool-head h3 { margin-bottom: 2px; }
 .tool-head p { margin: 0; color: var(--muted); font-size: .9rem; }
 .calc-result { display: grid; gap: 4px; padding: 22px; border-radius: var(--radius-sm); background: linear-gradient(135deg, rgb(214 166 80 / 16%), rgb(214 166 80 / 4%)); border: 1px solid var(--line-strong); }
 .calc-result span { color: var(--muted); font-size: .84rem; }
-.calc-result strong { font: 700 clamp(2rem, 4vw, 2.6rem)/1.1 var(--serif); color: var(--gold-hi); font-variant-numeric: tabular-nums; }
+.calc-result strong { display: block; transform-origin: left; font: 700 clamp(2rem, 4vw, 2.6rem)/1.1 var(--serif); color: var(--gold-hi); font-variant-numeric: tabular-nums; }
 .calc-result small { color: var(--muted); }
 .tool-foot { margin: 0; color: var(--muted); font-size: .82rem; }
-
-.ring-modes { display: inline-flex; padding: 4px; border-radius: 999px; border: 1px solid var(--line); justify-self: start; }
-.ring-modes button { padding: 9px 16px; border-radius: 999px; font-size: .85rem; color: var(--muted); transition: background-color .25s, color .25s; }
-.ring-modes button.active { background: var(--surface-2); color: var(--gold-hi); }
-input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; min-height: 0; height: 6px; padding: 0; border: 0; border-radius: 3px; background: linear-gradient(90deg, var(--gold) var(--fill, 50%), var(--surface-2) var(--fill, 50%)); }
-input[type="range"]:focus { box-shadow: none; }
-input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: var(--gold-grad); border: 3px solid var(--bg); box-shadow: 0 4px 14px rgb(0 0 0 / 40%); cursor: grab; }
-input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--gold); border: 3px solid var(--bg); cursor: grab; }
-.ring-visual { display: flex; align-items: center; gap: 28px; min-height: 150px; }
-.ring-circle {
-  display: grid; place-items: center; flex: none;
-  width: calc(var(--d, 17) * 6px); aspect-ratio: 1; border-radius: 50%;
-  border: 10px solid transparent;
-  background: conic-gradient(from 210deg, #8d5d1d, #f6dc9b, #c08a36, #fff0c4, #9b6a24, #f6dc9b, #8d5d1d) border-box;
-  -webkit-mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
-  mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
-  transition: width .25s var(--ease);
-}
-.ring-circle span { display: none; }
-.ring-result { display: grid; gap: 2px; }
-.ring-result span { color: var(--muted); font-size: .84rem; }
-.ring-result strong { font: 700 3rem/1 var(--serif); color: var(--gold-hi); }
-.ring-result small { color: var(--muted); }
 
 /* 10. Contact & footer ------------------------------------------------------ */
 .contact { background: var(--bg); }
@@ -744,6 +727,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 @keyframes modalIn { from { opacity: 0; transform: translateY(30px) scale(.97); } }
 @keyframes drawerIn { from { transform: translateX(100%); } }
 @keyframes bump { 40% { transform: scale(1.3); } }
+@keyframes resultPop { 35% { transform: scale(1.05); filter: brightness(1.25); } }
 @keyframes ripple { from { transform: scale(1); opacity: .7; } to { transform: scale(1.6); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
@@ -755,7 +739,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 
 /* Cormorant uses old-style figures by default ("1" looks like "I"). Kept after all
    `font:` shorthands, which would otherwise reset it. */
-.stat strong, .price, .calc-result strong, .ring-result strong, .hero-trust strong, .about-since strong,
+.stat strong, .price, .calc-result strong, .hero-trust strong, .about-since strong,
 .timeline .step, .detail-specs b, .badge { font-variant-numeric: lining-nums tabular-nums; }
 
 /* 13. Responsive ------------------------------------------------------- */
@@ -771,7 +755,8 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   .hero-grid { grid-template-columns: 1fr; }
   .hero-badge { display: none; }
   .hero.no-webgl::before { right: -18vw; top: 24%; width: 70vw; opacity: .35; }
-  .about-grid, .faq-grid, .contact-grid, .tools-grid { grid-template-columns: 1fr; }
+  .about-grid, .faq-grid, .contact-grid, .calc-card { grid-template-columns: 1fr; }
+  .calc-card .calc-result { grid-column: 1; grid-row: auto; padding: 22px; }
   .about-media { max-width: 520px; }
   .faq-grid .section-head { position: static; }
   .why-grid { grid-template-columns: repeat(2, 1fr); }
@@ -785,7 +770,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 @media (max-width: 720px) {
   :root { --header-h: 66px; }
   body { font-size: 15px; }
-  .header-cta, .account, .account-login { display: none; }
+  .header-cta, .account { display: none; }
   .brand-text small { display: none; }
   .brand-mark { width: 38px; height: 38px; font-size: 1.35rem; }
   .icon-btn { width: 40px; height: 40px; }
@@ -809,7 +794,6 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   .timeline li { display: grid; grid-template-columns: 56px 1fr; column-gap: 18px; text-align: left; padding: 0; }
   .timeline .step { grid-row: span 2; margin: 0; }
   .field-row { grid-template-columns: 1fr; }
-  .ring-visual { gap: 18px; }
   .footer-grid { grid-template-columns: 1fr; gap: 30px; }
   .detail-actions .row { grid-template-columns: 1fr; }
   .fab-whatsapp { width: 54px; height: 54px; right: 16px; }
@@ -846,3 +830,68 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   .scroll-cue { display: none; }
   .mobile-nav nav a { padding: 9px 0; font-size: 1.35rem; }
 }
+
+/* 14. Phone: product sheet and motion ------------------------------------- */
+@media (max-width: 720px) {
+  /* Product details open as a sheet from the bottom; swipe down to close (catalog.js). */
+  .modal { place-items: end center; padding: 0; }
+  .modal-card {
+    max-height: 92svh; border-width: 1px 0 0; border-radius: 26px 26px 0 0;
+    overscroll-behavior: contain; animation-name: sheetIn;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .modal-card::before {
+    content: ""; position: absolute; z-index: 2; top: 9px; left: 50%; width: 46px; height: 5px; margin-left: -23px;
+    border-radius: 3px; background: rgb(255 255 255 / 75%); box-shadow: 0 1px 5px rgb(0 0 0 / 45%);
+  }
+}
+
+@media (hover: none) { a, button, summary { -webkit-tap-highlight-color: transparent; } }
+
+@media (max-width: 720px) and (prefers-reduced-motion: no-preference) {
+  .why, .process, .faq { overflow-x: clip; } /* cards below slide in from the sides */
+
+  /* Titles: a slow gold glint. */
+  .hero h1 em { background-size: 220% 100%; animation: glint 6s ease-in-out infinite; }
+  .hero.no-webgl::before { animation: floatRing 7s ease-in-out infinite; }
+
+  /* Cards come in alternately from the left and the right. */
+  .js .why-card[data-reveal] { --rd: 0ms !important; transform: translateX(-34px); }
+  .js .why-card[data-reveal]:nth-child(even) { transform: translateX(34px); }
+  .js .category-card[data-reveal] { transform: translateY(24px) scale(.94); }
+  .js .why-card[data-reveal].is-visible, .js .category-card[data-reveal].is-visible { transform: none; }
+  .js .why-card.is-visible .why-icon { animation: iconIn .8s .2s var(--ease) both; }
+
+  /* Steps: the gold line grows to the next number as you scroll. */
+  .js .timeline li[data-reveal] { --rd: 0ms !important; }
+  .timeline li:not(:last-child)::after {
+    content: ""; position: absolute; left: 27px; top: 62px; bottom: -34px; width: 2px; border-radius: 2px;
+    background: linear-gradient(to bottom, var(--gold), rgb(214 166 80 / 25%));
+    transform: scaleY(0); transform-origin: top; transition: transform 1.1s .35s var(--ease);
+  }
+  .timeline li.is-visible::after { transform: none; }
+  .timeline li.is-visible .step { animation: stepIn .9s .1s var(--ease) both; }
+
+  /* Products appear when scrolled to, then light runs once over the photo. */
+  .product-grid.seen-motion .product { animation-play-state: paused; animation-delay: 0ms; }
+  .product-grid.seen-motion .product:nth-child(even) { animation-delay: 90ms; }
+  .product-grid.seen-motion .product.is-seen { animation-play-state: running; }
+  .product-media::before {
+    content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none;
+    background: linear-gradient(105deg, transparent 38%, rgb(255 244 214 / 55%) 50%, transparent 62%);
+    transform: translateX(-100%);
+  }
+  .product.is-seen .product-media::before { animation: sweep 1.1s .45s ease-out; }
+
+  /* Touch feedback. */
+  .product { transition-duration: .25s; }
+  .product:active, .js .category-card[data-reveal].is-visible:active { transform: scale(.97); transition-duration: .15s; transition-delay: 0ms; }
+  .btn:active, .filter-chip:active { transform: scale(.96); transition-duration: .1s; }
+
+  @keyframes glint { 0%, 100% { background-position: 0 0; } 50% { background-position: 100% 0; } }
+  @keyframes floatRing { 50% { transform: translateY(calc(-50% - 16px)) rotateX(56deg) rotateZ(14deg); } }
+  @keyframes iconIn { from { transform: scale(.5) rotate(-25deg); } 60% { transform: scale(1.12) rotate(5deg); } }
+  @keyframes stepIn { from { transform: scale(.6); } 55% { transform: scale(1.1); box-shadow: 0 0 0 10px rgb(214 166 80 / 22%); } to { box-shadow: 0 0 0 18px transparent; } }
+  @keyframes sweep { to { transform: translateX(100%); } }
+}
+@keyframes sheetIn { from { transform: translateY(100%); } }

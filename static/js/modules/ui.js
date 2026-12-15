@@ -145,6 +145,78 @@ function initReveal() {
   observeReveal();
 }
 
+/* ---------- Product cards: mark with .is-seen when they scroll into view (phone motion) ---------- */
+let seenObserver = null;
+export function observeSeen(grid) {
+  if (reducedMotion || !("IntersectionObserver" in window)) return;
+  grid.classList.add("seen-motion");
+  seenObserver?.disconnect(); // the previous cards were replaced
+  seenObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-seen");
+      seenObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.15 });
+  Array.from(grid.children).forEach((card) => seenObserver.observe(card));
+}
+
+/* ---------- Bottom sheet: swipe down to close (phones) ---------- */
+export const isPhone = () => window.matchMedia("(max-width: 720px)").matches;
+const OFF_SCREEN = { transform: "translateY(100%)" };
+
+/** Slide the sheet away, then call onClose. Closes at once on desktop. */
+export function dismissSheet(card, onClose) {
+  if (!isPhone() || reducedMotion || !card.animate) { onClose(); card.style.transform = ""; return; }
+  if (card.dataset.closing) return;
+  card.dataset.closing = "1";
+  const slide = card.animate([{ transform: card.style.transform || "none" }, OFF_SCREEN], { duration: 240, easing: "ease-in", fill: "forwards" });
+  const finish = () => { delete card.dataset.closing; onClose(); card.style.transform = ""; slide.cancel(); };
+  slide.finished.then(finish, finish);
+}
+
+export function initSheetSwipe(card, onClose) {
+  let startY = 0;
+  let startX = 0;
+  let startTime = 0;
+  let offset = 0;
+  let mode = ""; // "" = undecided, "drag" = moving the sheet, "scroll" = normal scrolling
+
+  card.addEventListener("touchstart", (event) => {
+    mode = event.touches.length === 1 && isPhone() && card.scrollTop <= 0 ? "" : "scroll";
+    startY = event.touches[0].clientY;
+    startX = event.touches[0].clientX;
+    startTime = event.timeStamp;
+    offset = 0;
+  }, { passive: true });
+
+  card.addEventListener("touchmove", (event) => {
+    if (mode === "scroll") return;
+    const dy = event.touches[0].clientY - startY;
+    const dx = event.touches[0].clientX - startX;
+    if (!mode) {
+      if (Math.hypot(dx, dy) < 6) return;
+      mode = dy > Math.abs(dx) ? "drag" : "scroll";
+      if (mode === "scroll") return;
+    }
+    if (event.cancelable) event.preventDefault();
+    offset = Math.max(dy, 0);
+    card.style.transform = `translateY(${offset}px)`;
+  }, { passive: false });
+
+  const end = (event) => {
+    if (mode !== "drag") return;
+    mode = "scroll";
+    const speed = offset / Math.max(event.timeStamp - startTime, 1); // px per ms
+    if (event.type === "touchend" && (offset > 110 || (offset > 30 && speed > 0.5))) { dismissSheet(card, onClose); return; }
+    const from = card.style.transform;
+    card.style.transform = "";
+    if (!reducedMotion) card.animate([{ transform: from }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,.75,.25,1)" });
+  };
+  card.addEventListener("touchend", end);
+  card.addEventListener("touchcancel", end);
+}
+
 /* ---------- Animated counters ---------- */
 function animateCount(el) {
   const target = Number(el.dataset.count) || 0;

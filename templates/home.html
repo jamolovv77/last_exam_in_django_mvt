@@ -53,8 +53,6 @@
           {% if user.is_staff %}<a class="chip-link" href="{% url 'admin:index' %}" data-i18n="nav.admin">Идоракунӣ</a>{% endif %}
           <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="chip-link" type="submit" data-i18n="nav.logout">Баромадан</button></form>
         </div>
-      {% else %}
-        <a class="chip-link account-login" href="{% url 'login' %}" data-i18n="nav.login">Воридшавӣ</a>
       {% endif %}
       <a class="btn btn-gold btn-sm header-cta" href="{{ site.whatsapp_url }}" target="_blank" rel="noopener">
         <svg aria-hidden="true"><use href="#i-whatsapp"></use></svg><span data-i18n="cta.write">Навиштан</span>
@@ -81,8 +79,6 @@
   <div class="mobile-nav-footer">
     {% if user.is_authenticated %}
       <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-ghost" type="submit" data-i18n="nav.logout">Баромадан</button></form>
-    {% else %}
-      <a class="btn btn-ghost" href="{% url 'login' %}" data-i18n="nav.login">Воридшавӣ</a>
     {% endif %}
     <a class="btn btn-gold" href="tel:{{ site.phone_primary }}"><svg aria-hidden="true"><use href="#i-phone"></use></svg>{{ site.phone_primary_display }}</a>
   </div>
@@ -255,18 +251,18 @@
     <div class="container">
       <div class="section-head" data-reveal>
         <div>
-          <p class="eyebrow" data-i18n="tools.eyebrow">Абзорҳои муфид</p>
+          <p class="eyebrow" data-i18n="tools.eyebrow">Абзори муфид</p>
           <h2 data-i18n-html="tools.title">Пеш аз харид — <em>худатон ҳисоб кунед</em></h2>
         </div>
-        <p data-i18n="tools.lead">Нархи тахминии тиллоро аз рӯи вазн ва намуна бифаҳмед ва андозаи ангуштаринатонро дар хона муайян кунед.</p>
+        <p data-i18n="tools.lead">Нархи тахминии тиллоро аз рӯи вазн ва намуна дар як лаҳза бифаҳмед.</p>
       </div>
 
-      <div class="tools-grid">
-        <form class="tool-card" id="goldCalc" data-reveal novalidate>
-          <div class="tool-head">
-            <span class="why-icon"><svg aria-hidden="true"><use href="#i-scale"></use></svg></span>
-            <div><h3 data-i18n="calc.title">Ҳисобкунаки тилло</h3><p data-i18n="calc.sub">Вазн × нархи 1 грамм</p></div>
-          </div>
+      <form class="tool-card calc-card" id="goldCalc" data-reveal novalidate>
+        <div class="tool-head">
+          <span class="why-icon"><svg aria-hidden="true"><use href="#i-scale"></use></svg></span>
+          <div><h3 data-i18n="calc.title">Ҳисобкунаки тилло</h3><p data-i18n="calc.sub">Вазн × нархи 1 грамм</p></div>
+        </div>
+        <div class="calc-fields">
           <div class="field-row">
             <label class="field"><span data-i18n="calc.purity">Намуна</span>
               <select class="select" name="purity">
@@ -283,38 +279,14 @@
             <input name="rate" type="number" inputmode="decimal" min="0" step="1" placeholder="Масалан, 900" data-i18n-ph="calc.ratePh">
             <small class="field-hint" id="rateHint"></small>
           </label>
-          <output class="calc-result" name="result" aria-live="polite">
-            <span data-i18n="calc.result">Нархи тахминӣ</span>
-            <strong id="calcTotal">—</strong>
-            <small id="calcPure"></small>
-          </output>
-          <p class="tool-foot" data-i18n="calc.foot">Ин ҳисоби тахминӣ аст. Нархи ниҳоӣ аз тарҳ ва кори усто вобаста буда, дар мағоза муайян мешавад.</p>
-        </form>
-
-        <div class="tool-card" id="ringSize" data-reveal>
-          <div class="tool-head">
-            <span class="why-icon"><svg aria-hidden="true"><use href="#i-ring"></use></svg></span>
-            <div><h3 data-i18n="ring.title">Андозаи ангуштарин</h3><p data-i18n="ring.sub">Бо ангуштарини худ ё ришта</p></div>
-          </div>
-          <div class="ring-modes" role="tablist">
-            <button type="button" role="tab" class="active" aria-selected="true" data-mode="diameter" data-i18n="ring.byDiameter">Аз рӯи диаметр</button>
-            <button type="button" role="tab" aria-selected="false" data-mode="circumference" data-i18n="ring.byCirc">Аз рӯи давра</button>
-          </div>
-          <label class="field">
-            <span id="ringLabel" data-i18n="ring.diameter">Диаметри дохилии ангуштарин (мм)</span>
-            <input id="ringInput" type="range" min="14" max="24" step="0.1" value="17">
-          </label>
-          <div class="ring-visual">
-            <div class="ring-circle" id="ringCircle"><span id="ringMm">17.0 мм</span></div>
-            <div class="ring-result">
-              <span data-i18n="ring.your">Андозаи шумо</span>
-              <strong id="ringResult">17</strong>
-              <small id="ringIntl"></small>
-            </div>
-          </div>
-          <p class="tool-foot" data-i18n="ring.foot">Маслиҳат: риштаро дар гирди ангушт печонед, дарозиашро бо хаткашак чен кунед ва режими «давра»-ро интихоб кунед.</p>
         </div>
-      </div>
+        <output class="calc-result" name="result" aria-live="polite">
+          <span data-i18n="calc.result">Нархи тахминӣ</span>
+          <strong id="calcTotal">—</strong>
+          <small id="calcPure"></small>
+        </output>
+        <p class="tool-foot" data-i18n="calc.foot">Ин ҳисоби тахминӣ аст. Нархи ниҳоӣ аз тарҳ ва кори усто вобаста буда, дар мағоза муайян мешавад.</p>
+      </form>
     </div>
   </section>
 
@@ -370,7 +342,7 @@
         <details data-reveal><summary data-i18n="faq.q1">Оё аз сайт онлайн харидан мумкин аст?</summary><div class="faq-body"><p data-i18n="faq.a1">Ҳоло сайт барои тамошои коллексия аст. Маҳсулоти писандидаро дар WhatsApp пурсед ё бевосита ба мағоза оед — мо онро барои шумо нигоҳ медорем.</p></div></details>
         <details data-reveal><summary data-i18n="faq.q2">Намунаи 585 ва 750 чӣ фарқ доранд?</summary><div class="faq-body"><p data-i18n="faq.a2">Рақам миқдори тиллои софро дар 1000 ҳисса нишон медиҳад: 585 — 58,5% тилло, 750 — 75% тилло. Намунаи 750 зардтар ва гаронтар, 585 устувортар ва барои ҳаррӯза қулай аст.</p></div></details>
         <details data-reveal><summary data-i18n="faq.q3">Нархи маҳсулот аз чӣ вобаста аст?</summary><div class="faq-body"><p data-i18n="faq.a3">Аз вазн, намуна, нархи рӯзи тилло ва мураккабии тарҳ. Бо «Ҳисобкунаки тилло» нархи тахминиро бинед; нархи дақиқ дар мағоза гуфта мешавад.</p></div></details>
-        <details data-reveal><summary data-i18n="faq.q4">Андозаи ангуштаринамро намедонам. Чӣ кунам?</summary><div class="faq-body"><p data-i18n="faq.a4">Абзори «Андозаи ангуштарин»-ро дар ҳамин саҳифа истифода баред ё ба мағоза оед — мо андозаи дақиқро бо асбоби махсус чен мекунем.</p></div></details>
+        <details data-reveal><summary data-i18n="faq.q4">Андозаи ангуштаринамро намедонам. Чӣ кунам?</summary><div class="faq-body"><p data-i18n="faq.a4">Ташвиш накашед: ба мағоза оед — мо андозаи дақиқро бо асбоби махсус чен мекунем.</p></div></details>
         <details data-reveal><summary data-i18n="faq.q5">Мағоза дар куҷо ҷойгир аст?</summary><div class="faq-body"><p data-i18n="faq.a5">Душанбе, Садбарг Тиҷоратӣ Сентер, ошёнаи 1, назди даромадгоҳи асосӣ. Самтро дар бахши «Тамос» дар харита бинед.</p></div></details>
         <details data-reveal><summary data-i18n="faq.q6">Чӣ гуна бо шумо зуд тамос гирам?</summary><div class="faq-body"><p data-i18n="faq.a6">Занг занед ба {{ site.phone_primary_display }} ё {{ site.phone_secondary_display }}, ё дар WhatsApp ва Telegram нависед. Метавонед формаи поёнро пур кунед — мо худамон занг мезанем.</p></div></details>
       </div>

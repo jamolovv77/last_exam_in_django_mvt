@@ -6,21 +6,21 @@
 server/            танзимоти Django (settings.py, urls.py, storage.py)
 gold/              барномаи мағоза
   models.py        Category, Product, GoldRate, Testimonial, ContactRequest
-  views.py         саҳифаҳо: асосӣ, каталог, маҳсулот, тамос, сабти ном, воридшавӣ
+  views.py         саҳифаҳо: асосӣ, каталог, маҳсулот, тамос (сайт бе сабти ном аст)
   forms.py         формаи тамос (санҷиши телефон, ҳимоя аз spam)
   showcase.py      маҳсулоти намунавӣ барои категорияҳои холӣ
   context_processors.py  телефон, WhatsApp, Telegram барои ҳамаи саҳифаҳо
-  tests.py         13 тести автоматӣ
+  tests.py         тестҳои автоматӣ
 templates/
   base.html        <head>, SEO, шрифтҳо
   home.html        саҳифаи асосӣ (ҳамаи бахшҳо)
-  auth_base.html   қолаби воридшавӣ/сабти ном
+  auth_base.html   қолаби саҳифаи 404
   partials/icons.html  иконкаҳои SVG
 static/
-  css/main.css     дизайни асосӣ;  css/auth.css — саҳифаҳои воридшавӣ
+  css/main.css     дизайни асосӣ;  css/auth.css — саҳифаи 404
   js/main.js       нуқтаи оғоз
   js/modules/      i18n (TJ/RU), ui, catalog, tools, contact, hero3d (WebGL)
-  js/auth.js       санҷиши формаҳои воридшавӣ
+  js/auth.js       ивази забон дар саҳифаи 404
 deploy/            Nginx, systemd ва update.sh барои VPS
 ```
 
@@ -39,7 +39,7 @@ python manage.py runserver
 
 Сайт: http://127.0.0.1:8000 · Панели идора: http://127.0.0.1:8000/admin
 
-Агар `EMAIL_HOST_PASSWORD` холӣ бошад, рамзи тасдиқи email дар терминал чоп мешавад.
+Агар `EMAIL_HOST_PASSWORD` холӣ бошад, паёмҳои email дар терминал чоп мешаванд.
 
 Тестҳо: `python manage.py test gold`
 

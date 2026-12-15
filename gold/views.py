@@ -1,47 +1,28 @@
 import logging
-import secrets
-import string
 import time
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import authenticate, get_user_model, login, logout
-from django.contrib.auth.models import Group
-from django.contrib.auth.password_validation import validate_password
-from django.core.exceptions import ValidationError
+from django.contrib.auth import logout
 from django.core.mail import send_mail
-from django.core.validators import validate_email
 from django.db.models import Count, F, Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
 
 from .forms import ContactForm
 from .models import Category, GoldRate, Product, Testimonial
-from .roles import CUSTOMER_GROUP
 from .showcase import DEFAULT_CATEGORY_PHOTO, SHOWCASE, photo_url
 
 logger = logging.getLogger(__name__)
-User = get_user_model()
 
-EMAIL_CODE_TTL = 10 * 60          # verification code lifetime, seconds
-EMAIL_RESEND_COOLDOWN = 60        # min seconds between two emails
-MAX_CODE_ATTEMPTS = 5             # wrong codes before the code is burned
 CONTACT_COOLDOWN = 30             # min seconds between two contact messages
-SESSION_KEYS = ("pending_user", "pending_email", "email_code",
-                "email_code_expires", "email_code_attempts")
 
 
 # --------------------------------------------------------------------------
 # Helpers
 # --------------------------------------------------------------------------
-
-def _add_customer_group(user):
-    group, _ = Group.objects.get_or_create(name=CUSTOMER_GROUP)
-    user.groups.add(group)
-
 
 def _number(value):
     return float(value) if value is not None else None
@@ -212,7 +193,7 @@ def contact(request):
 @require_GET
 def robots_txt(request):
     sitemap = request.build_absolute_uri("/sitemap.xml")
-    body = f"User-agent: *\nDisallow: /admin/\nDisallow: /confirm-email/\n\nSitemap: {sitemap}\n"
+    body = f"User-agent: *\nDisallow: /admin/\n\nSitemap: {sitemap}\n"
     return HttpResponse(body, content_type="text/plain")
 
 
@@ -225,173 +206,8 @@ def sitemap_xml(request):
     }, content_type="application/xml")
 
 
-# --------------------------------------------------------------------------
-# Accounts
-# --------------------------------------------------------------------------
-
-def _send_code(request, user, email):
-    """Generate, store and email a 5-digit code. Returns an error text or None."""
-    sent_at = request.session.get("email_code_expires", 0) - EMAIL_CODE_TTL
-    if time.time() - sent_at < EMAIL_RESEND_COOLDOWN and request.session.get("pending_email") == email:
-        return "Рамз ҳоло фиристода шуд. Як дақиқа сабр кунед."
-
-    code = "".join(secrets.choice(string.digits) for _ in range(5))
-    try:
-        send_mail(
-            "Рамзи тасдиқи SAIDGOLD",
-            f"Рамзи тасдиқ: {code}\nРамз 10 дақиқа эътибор дорад.\n\n"
-            "Агар шумо дар SAIDGOLD сабти ном накарда бошед, ин паёмро нодида гиред.",
-            None, [email], fail_silently=False,
-        )
-    except Exception:
-        logger.exception("Verification email failed for %s", email)
-        return "Email фиристода нашуд. Суроғаро санҷед ё баъдтар кӯшиш кунед."
-
-    request.session.update({
-        "pending_user": user.get_username(),
-        "pending_email": email,
-        "email_code": code,
-        "email_code_expires": int(time.time()) + EMAIL_CODE_TTL,
-        "email_code_attempts": 0,
-    })
-    return None
-
-
-def registration(request):
-    if request.method != "POST":
-        if request.user.is_authenticated:
-            return redirect("home")
-        return render(request, "registration.html")
-
-    username = request.POST.get("username", "").strip()[:150]
-    email = request.POST.get("email", "").strip().lower()
-    password = request.POST.get("password", "")
-
-    def fail(message):
-        return render(request, "registration.html", {
-            "error": message, "username": username, "email": email,
-        })
-
-    if not username:
-        return fail("Номро ворид кунед.")
-    try:
-        validate_email(email)
-    except ValidationError:
-        return fail("Email-ро дуруст ворид кунед.")
-    if User.objects.filter(email__iexact=email, is_active=True).exists():
-        return fail("Ин email аллакай сабти ном шудааст. Ба саҳифаи воридшавӣ гузаред.")
-    try:
-        validate_password(password, User(username=username, email=email))
-    except ValidationError as error:
-        return fail(" ".join(error.messages))
-
-    user = User.objects.filter(email__iexact=email, is_active=False).first()
-    if user:
-        user.set_password(password)
-        user.save(update_fields=["password"])
-    else:
-        base = username[:140]
-        new_username, count = base, 1
-        while User.objects.filter(username=new_username).exists():
-            new_username = f"{base}{count}"
-            count += 1
-        user = User.objects.create_user(
-            username=new_username, email=email, password=password, is_active=False,
-        )
-
-    error = _send_code(request, user, email)
-    if error:
-        return fail(error)
-    return redirect("confirm_email")
-
-
-def confirm_email(request):
-    username = request.session.get("pending_user")
-    email = request.session.get("pending_email", "")
-    if not username:
-        return redirect("registration")
-
-    def fail(message):
-        return render(request, "confirm_email.html", {"error": message, "email": email})
-
-    if request.method != "POST":
-        return render(request, "confirm_email.html", {"email": email})
-
-    user = User.objects.filter(username=username, is_active=False).first()
-    if not user:
-        for key in SESSION_KEYS:
-            request.session.pop(key, None)
-        return render(request, "registration.html", {
-            "error": "Корбар ёфт нашуд. Аз нав сабти ном кунед.",
-        })
-
-    if request.POST.get("action") == "resend":
-        error = _send_code(request, user, email)
-        if error:
-            return fail(error)
-        return render(request, "confirm_email.html", {"email": email, "notice": "Рамзи нав фиристода шуд."})
-
-    saved_code = request.session.get("email_code") or ""
-    attempts = request.session.get("email_code_attempts", 0)
-    if not saved_code or time.time() > request.session.get("email_code_expires", 0):
-        return fail("Муҳлати рамз гузашт. «Рамзи нав»-ро пахш кунед.")
-    if attempts >= MAX_CODE_ATTEMPTS:
-        request.session["email_code"] = ""
-        return fail("Кӯшишҳо зиёд шуданд. «Рамзи нав»-ро пахш кунед.")
-
-    code = request.POST.get("code", "").strip()
-    if not secrets.compare_digest(code, saved_code):
-        request.session["email_code_attempts"] = attempts + 1
-        left = MAX_CODE_ATTEMPTS - attempts - 1
-        return fail(f"Рамз нодуруст аст. Боз {left} кӯшиш монд." if left else
-                    "Рамз нодуруст аст. «Рамзи нав»-ро пахш кунед.")
-
-    user.is_active = True
-    user.save(update_fields=["is_active"])
-    _add_customer_group(user)
-    for key in SESSION_KEYS:
-        request.session.pop(key, None)
-    login(request, user)
-    messages.success(request, "Хуш омадед! Ҳисоби шумо тасдиқ шуд.")
-    return redirect("home")
-
-
-def sign_in(request):
-    if request.user.is_authenticated:
-        return redirect("home")
-
-    next_url = request.POST.get("next") or request.GET.get("next", "")
-    if request.method == "POST":
-        login_id = request.POST.get("login", "").strip()
-        password = request.POST.get("password", "")
-        username = login_id
-        if "@" in login_id:
-            account = (User.objects.filter(email__iexact=login_id)
-                       .order_by("-is_active", "-date_joined").first())
-            if account:
-                username = account.get_username()
-        user = authenticate(request, username=username, password=password)
-
-        if user is not None and user.is_active:
-            if not user.is_superuser and not user.is_staff and not user.groups.exists():
-                _add_customer_group(user)
-            login(request, user)
-            # Only redirect back to our own site (prevents open-redirect attacks).
-            if url_has_allowed_host_and_scheme(
-                next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
-            ):
-                return redirect(next_url)
-            return redirect("home")
-
-        return render(request, "login.html", {
-            "error": "Email/номи корбар ё рамз нодуруст аст.",
-            "login": login_id, "next": next_url,
-        })
-
-    return render(request, "login.html", {"next": next_url})
-
-
 @require_POST
 def sign_out(request):
+    """Staff sign in through /admin/; this is the "log out" button in the site header."""
     logout(request)
     return redirect("home")

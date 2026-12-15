@@ -3,7 +3,6 @@ from decimal import Decimal
 from unittest import mock
 
 from django.contrib.auth import get_user_model
-from django.core import mail
 from django.test import TestCase, override_settings
 
 from . import keepalive
@@ -74,53 +73,26 @@ class StorefrontTests(TestCase):
         self.assertEqual(normalize_phone("12345"), "")
 
 
-@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
-class AccountTests(TestCase):
-    def register(self, **overrides):
-        data = {"username": "Мадина", "email": "madina@example.com", "password": "Tilloi-585-x"}
-        data.update(overrides)
-        return self.client.post("/registration/", data)
-
-    def test_registration_and_confirmation_flow(self):
-        response = self.register()
-        self.assertRedirects(response, "/confirm-email/")
-        self.assertEqual(len(mail.outbox), 1)
-        code = self.client.session["email_code"]
-        self.assertIn(code, mail.outbox[0].body)
-
-        response = self.client.post("/confirm-email/", {"code": code})
-        self.assertRedirects(response, "/")
-        user = User.objects.get(email="madina@example.com")
-        self.assertTrue(user.is_active)
-        self.assertTrue(user.groups.filter(name="Мизоҷон").exists())
-
-    def test_registration_validation(self):
-        self.assertContains(self.register(email="not-an-email"), "Email-ро дуруст")
-        self.assertEqual(self.register(password="1234567").status_code, 200)
+class NoAccountsTests(TestCase):
+    def test_old_account_pages_open_home(self):
+        for path in ("/registration/", "/login/", "/confirm-email/"):
+            self.assertRedirects(self.client.get(path), "/")
+            self.client.post(path, {"username": "x", "email": "x@example.com", "password": "Tilloi-585-x"})
         self.assertFalse(User.objects.exists())
 
-    def test_cannot_register_existing_active_email(self):
-        User.objects.create_user("old", "madina@example.com", "Some-pass-123")
-        self.assertContains(self.register(), "аллакай сабти ном")
-        self.assertEqual(User.objects.count(), 1)
+    def test_visitors_see_no_login_and_no_ring_size(self):
+        response = self.client.get("/")
+        for text in ("/login/", "/registration/", "Воридшавӣ", "ringSize"):
+            self.assertNotContains(response, text)
 
-    def test_wrong_code_attempts_are_limited(self):
-        self.register()
-        for _ in range(5):
-            self.client.post("/confirm-email/", {"code": "00000" if self.client.session["email_code"] != "00000" else "11111"})
-        code = self.client.session["email_code"]
-        response = self.client.post("/confirm-email/", {"code": code})
-        self.assertContains(response, "Кӯшишҳо зиёд")
-        self.assertFalse(User.objects.get().is_active)
-
-    def test_login_by_email_and_safe_redirect(self):
-        User.objects.create_user("ali", "ali@example.com", "Tilloi-585-x")
-        response = self.client.post("/login/", {"login": "ALI@example.com", "password": "Tilloi-585-x",
-                                                "next": "https://evil.example.com/"})
-        self.assertRedirects(response, "/")
-
-    def test_logout_requires_post(self):
+    def test_staff_still_have_admin_and_logout(self):
+        User.objects.create_superuser("boss", "boss@example.com", "Tilloi-585-x")
+        self.assertEqual(self.client.get("/admin/login/").status_code, 200)
+        self.assertTrue(self.client.login(username="boss", password="Tilloi-585-x"))
+        self.assertContains(self.client.get("/"), "Идоракунӣ")
         self.assertEqual(self.client.get("/logout/").status_code, 405)
+        self.assertRedirects(self.client.post("/logout/"), "/")
+        self.assertNotContains(self.client.get("/"), "Идоракунӣ")
 
 
 class KeepAliveTests(TestCase):

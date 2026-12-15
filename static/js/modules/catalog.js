@@ -4,7 +4,7 @@
  * Data comes from the server as JSON (<script id="store-data">).
  */
 import { getLang, onLangChange, t } from "./i18n.js";
-import { lockScroll, observeReveal, reducedMotion, toast } from "./ui.js";
+import { dismissSheet, initSheetSwipe, lockScroll, observeReveal, observeSeen, reducedMotion, toast } from "./ui.js";
 
 const FAV_KEY = "saidgold-favorites";
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -151,6 +151,7 @@ export function initCatalog() {
   function renderProducts() {
     const list = visibleProducts();
     grid.innerHTML = list.map(productCard).join("");
+    observeSeen(grid);
     el.empty.hidden = list.length > 0;
     el.count.textContent = t("cat.count", { n: list.length });
     el.title.innerHTML = state.category === "all"
@@ -213,6 +214,10 @@ export function initCatalog() {
     lockScroll(owner, false);
     lastFocus?.focus?.();
   }
+  const modalCard = $(".modal-card", el.modal);
+  const closeModal = () => closeDialog(el.modal, "modal");
+  initSheetSwipe(modalCard, closeModal);
+
   function trapFocus(event, container) {
     if (event.key !== "Tab" || container.hidden) return;
     const focusables = container.querySelectorAll("a[href], button:not([disabled]), input, select, textarea");
@@ -257,6 +262,7 @@ export function initCatalog() {
         </div>
       </div>`;
     openDialog(el.modal, "modal");
+    modalCard.scrollTop = 0;
   }
 
   /* ---------- Events ---------- */
@@ -272,7 +278,13 @@ export function initCatalog() {
   });
   el.filters.addEventListener("click", (event) => {
     const chip = event.target.closest("[data-filter]");
-    if (chip) selectCategory(chip.dataset.filter, false);
+    if (!chip) return;
+    selectCategory(chip.dataset.filter, false);
+    // Phones: the chip row scrolls sideways; bring the chosen one to the middle.
+    el.filters.scrollTo({
+      left: chip.offsetLeft - el.filters.offsetLeft - (el.filters.clientWidth - chip.offsetWidth) / 2,
+      behavior: reducedMotion ? "auto" : "smooth",
+    });
   });
 
   let searchTimer = 0;
@@ -340,7 +352,7 @@ export function initCatalog() {
       return;
     }
 
-    if (event.target.closest("#productModal [data-close]")) closeDialog(el.modal, "modal");
+    if (event.target.closest("#productModal [data-close]")) dismissSheet(modalCard, closeModal);
     if (event.target.closest("#favDrawer [data-close]")) closeDialog(el.drawer, "drawer");
   });
 
