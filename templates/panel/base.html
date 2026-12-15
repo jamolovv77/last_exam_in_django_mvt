@@ -1,0 +1,24 @@
+{% load static %}<!doctype html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f7f1e6">
+  <title>{% block title %}Мағозаи ман{% endblock %} · SAIDGOLD</title>
+  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/panel.css' %}">
+</head>
+<body>
+{% include "partials/icons.html" %}
+<header class="top">
+  {% block back %}<a class="back" href="{% url 'panel' %}"><span aria-hidden="true">←</span> Ба қафо</a>{% endblock %}
+  <a class="to-site" href="{% url 'home' %}" target="_blank" rel="noopener">Сайтро дидан</a>
+</header>
+<main>
+  {% for message in messages %}<p class="note {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+  {% block main %}{% endblock %}
+</main>
+<script type="module" src="{% static 'js/panel.js' %}"></script>
+</body>
+</html>

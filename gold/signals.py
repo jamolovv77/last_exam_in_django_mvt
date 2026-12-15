@@ -1,14 +1,22 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group, Permission
-from django.db.models.signals import m2m_changed, post_migrate
+from django.db.models.signals import m2m_changed, post_delete, post_migrate
 from django.dispatch import receiver
 
+from .models import Category, Product
 from .roles import (
     ADMIN_GROUP,
     CUSTOMER_GROUP,
     PRODUCT_MANAGER_GROUP,
     PRODUCT_PERMISSIONS,
 )
+
+
+@receiver(post_delete, sender=Product)
+@receiver(post_delete, sender=Category)
+def delete_photo(sender, instance, **kwargs):
+    if instance.image:
+        instance.image.storage.delete(instance.image.name)
 
 
 @receiver(post_migrate)

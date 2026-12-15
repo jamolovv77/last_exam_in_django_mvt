@@ -5,8 +5,25 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
 
+from .images import shrink
 
-class Category(models.Model):
+
+class PhotoModel(models.Model):
+    """Shrinks a new photo before saving and removes the one it replaces."""
+
+    class Meta:
+        abstract = True
+
+    def save(self, *args, **kwargs):
+        old = type(self).objects.filter(pk=self.pk).values_list("image", flat=True).first() if self.pk else None
+        if self.image and not self.image._committed:
+            self.image = shrink(self.image)
+        super().save(*args, **kwargs)
+        if old and old != self.image.name:
+            self._meta.get_field("image").storage.delete(old)
+
+
+class Category(PhotoModel):
     name = models.CharField("Ном", max_length=120, unique=True)
     slug = models.SlugField(max_length=140, unique=True)
     image = models.ImageField("Акси муқова", upload_to="categories/", blank=True, null=True)
@@ -32,7 +49,7 @@ class SellerProfile(models.Model):
         return self.user.get_username()
 
 
-class Product(models.Model):
+class Product(PhotoModel):
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="products")
     seller = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="gold_products")
     name = models.CharField("Ном", max_length=180)
@@ -76,8 +93,40 @@ class Product(models.Model):
         return self.price
 
 
+class StoredFile(models.Model):
+    """An uploaded photo kept in the database (see storage.py)."""
+
+    name = models.CharField(max_length=200, unique=True)
+    content = models.BinaryField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name
+
+
+class ShopSettings(models.Model):
+    """One row with the choices made on the owner's page (/magoza/)."""
+
+    auto_rates = models.BooleanField("Нархи тилло худкор", default=True)
+    markup_percent = models.DecimalField("Иловаи мағоза (%)", max_digits=5, decimal_places=2, default=0)
+    pure_gram_price = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True, editable=False)
+    rates_checked_at = models.DateTimeField(null=True, blank=True, editable=False)
+    show_samples = models.BooleanField("Маҳсулоти намунавиро нишон диҳед", default=True)
+
+    class Meta:
+        verbose_name = verbose_name_plural = "Танзимоти мағоза"
+
+    def __str__(self):
+        return "Танзимоти мағоза"
+
+    @classmethod
+    def load(cls):
+        return cls.objects.get_or_create(pk=1)[0]
+
+
 class GoldRate(models.Model):
-    """Today's price of one gram of gold, per purity. Edited by the shop in admin."""
+    """Today's price of one gram of gold, per purity. Filled by rates.py or by the shop."""
 
     purity = models.CharField("Намуна", max_length=10, unique=True, help_text="Масалан: 585, 750, 999")
     price_per_gram = models.DecimalField(

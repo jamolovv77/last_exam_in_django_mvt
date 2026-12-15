@@ -1,0 +1,20 @@
+{% extends "panel/base.html" %}
+{% block title %}Даромадан{% endblock %}
+{% block back %}<span class="brand">SAIDGOLD</span>{% endblock %}
+{% block main %}
+<h1>Мағозаи ман</h1>
+{% if ready %}
+<p class="lead">Рамзро нависед ва тугмаро пахш кунед. Дар ин телефон танҳо як бор лозим мешавад.</p>
+{% if error %}<p class="note error" role="alert">{{ error }}</p>{% endif %}
+<form class="card" method="post">
+  {% csrf_token %}
+  <label class="question" for="password">Рамз</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+  <label class="check"><input type="checkbox" id="showPassword"> <span>Рамзро нишон диҳед</span></label>
+  <button class="btn main" type="submit">Даромадан</button>
+</form>
+{% else %}
+<p class="note error">Рамз ҳанӯз гузошта нашудааст. Дар Render → Environment тағйирёбандаи <b>PANEL_PASSWORD</b>-ро
+бо рамзи на кам аз 8 аломат илова кунед.</p>
+{% endif %}
+{% endblock %}

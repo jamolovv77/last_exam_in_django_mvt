@@ -114,9 +114,21 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+# A free Render server loses uploaded files on every restart: keep photos in the database there.
+MEDIA_IN_DB = env_bool("MEDIA_IN_DB", bool(RENDER_HOST))
+MEDIA_BACKEND = "gold.storage.DatabaseStorage" if MEDIA_IN_DB else "django.core.files.storage.FileSystemStorage"
+
+# Opens the owner's page (/magoza/). Set it only in .env / the Render environment.
+PANEL_PASSWORD = os.getenv("PANEL_PASSWORD", "").strip()
+
+STORAGES = {
+    "default": {"BACKEND": MEDIA_BACKEND},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+
 if not DEBUG:
     STORAGES = {
-        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "default": {"BACKEND": MEDIA_BACKEND},
         "staticfiles": {
             "BACKEND": "server.storage.StaticStorage",
         },

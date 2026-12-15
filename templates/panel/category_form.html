@@ -1,0 +1,36 @@
+{% extends "panel/base.html" %}
+{% block title %}{% if category %}Категория{% else %}Категорияи нав{% endif %}{% endblock %}
+{% block main %}
+<h1>{% if category %}{{ category.name }}{% else %}Категорияи нав{% endif %}</h1>
+<p class="lead">Категория гурӯҳи маҳсулот аст. Масалан: Дастпона, Занҷир, Соат.</p>
+{% if form.errors %}<p class="note error" role="alert">Як чиз нодуруст аст. Ба навиштаи сурх нигоҳ кунед.</p>{% endif %}
+<form method="post" enctype="multipart/form-data" novalidate data-panel-form>
+  {% csrf_token %}
+
+  <div class="card">
+    <p class="question"><i>1</i> Акс</p>
+    <p class="hint">Ин акс дар сайт рӯи категория меистад. Агар акс набошад, сайт худаш мегузорад.</p>
+    <label class="photo">
+      <img id="preview" alt="" {% if category.cover %}src="{{ category.cover }}"{% else %}hidden{% endif %}>
+      <span class="btn" id="photoText">{% if category.cover %}Акси дигар интихоб кардан{% else %}Акс интихоб кардан{% endif %}</span>
+      {{ form.image }}
+    </label>
+    {{ form.image.errors }}
+  </div>
+
+  <div class="card">
+    <label class="question" for="{{ form.name.id_for_label }}"><i>2</i> Ном</label>
+    <p class="hint">Масалан: Дастпона</p>
+    {{ form.name }}{{ form.name.errors }}
+  </div>
+  <div class="save"><button class="btn main" type="submit" data-busy="Захира шуда истодааст…">Захира кардан</button></div>
+</form>
+{% if category %}
+  <p class="after"><a class="btn" href="{% url 'panel-product-new' %}?category={{ category.pk }}">＋ Ба ин категория маҳсулот илова кардан</a></p>
+  {% if has_products %}
+  <p class="hint center">Ин категорияро нест кардан намешавад, чунки дар он маҳсулот ҳаст.</p>
+  {% else %}
+  <form class="delete" method="post" action="{% url 'panel-category-delete' category.pk %}" data-confirm="Категорияи «{{ category.name }}» нест карда шавад?">{% csrf_token %}<button class="btn danger" type="submit">Категорияро нест кардан</button></form>
+  {% endif %}
+{% endif %}
+{% endblock %}

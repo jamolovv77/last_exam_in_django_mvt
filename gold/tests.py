@@ -1,13 +1,18 @@
+import io
 import os
 from decimal import Decimal
 from unittest import mock
 
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 
-from . import keepalive
+from PIL import Image
+
+from . import keepalive, rates
 from .forms import normalize_phone
-from .models import Category, ContactRequest, Product
+from .models import Category, ContactRequest, GoldRate, Product, ShopSettings, StoredFile
 
 User = get_user_model()
 
@@ -17,7 +22,7 @@ class StorefrontTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.seller = User.objects.create_user("seller", "s@example.com", "Gold-pass-123")
-        cls.category = Category.objects.create(name="Ангуштарин", slug="rings")
+        cls.category = Category.objects.get(slug="rings")  # made by a migration
         cls.product = Product.objects.create(
             category=cls.category, seller=cls.seller, name="Моҳи нав", slug="moh",
             price=Decimal("2000"), weight_grams=Decimal("2.5"),
@@ -119,3 +124,191 @@ class KeepAliveTests(TestCase):
     def test_failed_ping_never_raises(self):
         with mock.patch("gold.keepalive.urllib.request.urlopen", side_effect=OSError("down")):
             self.assertIsNone(keepalive.ping("https://x.onrender.com/"))
+
+
+def photo(size=(3000, 2000), kind="JPEG", mode="RGB"):
+    data = io.BytesIO()
+    Image.new(mode, size, (200, 150, 50, 0)[:len(mode)]).save(data, kind)
+    return SimpleUploadedFile("IMG 1.jpg", data.getvalue(), content_type="image/jpeg")
+
+
+DB_STORAGE = {
+    "default": {"BACKEND": "gold.storage.DatabaseStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+
+
+@override_settings(PANEL_PASSWORD="oltin-585-dukon", STORAGES=DB_STORAGE)
+class OwnerPageTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.client.post("/magoza/login/", {"password": "oltin-585-dukon"})
+        self.bracelets = Category.objects.get(slug="bracelets")
+
+    def add(self, **data):
+        fields = {"name": "Дастпонаи заррин", "category": self.bracelets.pk, "purity": "585",
+                  "weight_grams": "5,2", "price": "4 500", "is_published": "on"}
+        fields.update(data)
+        return self.client.post("/magoza/product/new/", fields)
+
+    def test_everything_needs_the_password(self):
+        visitor = self.client_class()
+        product = Product.objects.create(category=self.bracelets, seller=User.objects.create_user("s"),
+                                         name="A", slug="a", price=1)
+        for path in ("", "product/new/", f"product/{product.pk}/", "category/new/",
+                     f"category/{self.bracelets.pk}/", "price/"):
+            self.assertRedirects(visitor.get(f"/magoza/{path}"), "/magoza/login/")
+        for path in (f"product/{product.pk}/delete/", f"category/{self.bracelets.pk}/delete/", "samples/", "price/"):
+            self.assertRedirects(visitor.post(f"/magoza/{path}"), "/magoza/login/")
+        self.assertTrue(Product.objects.filter(pk=product.pk).exists())
+        self.assertContains(visitor.post("/magoza/login/", {"password": "wrong"}), "нодуруст")
+
+    def test_guessing_is_paused_and_new_password_signs_out(self):
+        visitor = self.client_class()
+        for _ in range(15):
+            visitor.post("/magoza/login/", {"password": "wrong"})
+        self.assertContains(visitor.post("/magoza/login/", {"password": "oltin-585-dukon"}), "10 дақиқа")
+        self.assertEqual(self.client.get("/magoza/").status_code, 200)
+        with override_settings(PANEL_PASSWORD="dukoni-nav-750"):
+            self.assertRedirects(self.client.get("/magoza/"), "/magoza/login/")
+
+    def test_without_a_password_the_page_stays_closed(self):
+        for value in ("", "short"):
+            with override_settings(PANEL_PASSWORD=value):
+                visitor = self.client_class()
+                self.assertContains(visitor.post("/magoza/login/", {"password": value}), "PANEL_PASSWORD")
+                self.assertRedirects(visitor.get("/magoza/"), "/magoza/login/")
+
+    def test_add_edit_and_delete_product_with_photo(self):
+        self.assertRedirects(self.add(image=photo()), "/magoza/")
+        product = Product.objects.get()
+        self.assertEqual((product.price, product.weight_grams, product.slug),
+                         (Decimal("4500"), Decimal("5.2"), "dastponai-zarrin"))
+        picture = self.client_class().get(product.image.url)
+        self.assertEqual(picture["Content-Type"], "image/jpeg")
+        self.assertEqual(Image.open(io.BytesIO(picture.content)).size, (1200, 800))
+        self.assertContains(self.client.get("/"), product.image.url)
+
+        edited = self.client.post(f"/magoza/product/{product.pk}/", {
+            "name": "Нав", "category": self.bracelets.pk, "purity": "750", "price": "", "discount_percent": "10",
+            "image": photo((50, 80), "PNG", "RGBA")})
+        self.assertRedirects(edited, "/magoza/")
+        product.refresh_from_db()
+        self.assertEqual((product.name, product.price, product.is_published), ("Нав", 0, False))
+        self.assertEqual(StoredFile.objects.count(), 1)  # the old photo is gone
+
+        self.client.post(f"/magoza/product/{product.pk}/delete/")
+        self.assertFalse(Product.objects.exists() or StoredFile.objects.exists())
+
+    def test_editing_keeps_the_photo_and_no_price_means_ask(self):
+        self.add(image=photo((60, 60)))
+        product = Product.objects.get()
+        page = self.client.get(f"/magoza/product/{product.pk}/")
+        self.assertContains(page, 'value="4500"')
+        self.client.post(f"/magoza/product/{product.pk}/", {
+            "name": product.name, "category": product.category_id, "purity": "585", "price": "", "is_published": "on"})
+        old_image = product.image.name
+        product.refresh_from_db()
+        self.assertEqual(product.image.name, old_image)
+        shown = next(p for p in self.client.get("/").context["store_data"]["products"] if p["id"] == str(product.pk))
+        self.assertIsNone(shown["price"])
+
+    def test_new_product_starts_with_585_and_visible(self):
+        form = self.client.get(f"/magoza/product/new/?category={self.bracelets.pk}").context["form"]
+        self.assertEqual((form["purity"].value(), form["is_published"].value()), ("585", True))
+        self.assertEqual(form["category"].value(), str(self.bracelets.pk))
+
+    def test_mistakes_are_explained(self):
+        response = self.add(name="", price="арзон", category="", image=SimpleUploadedFile("a.jpg", b"not a photo"))
+        for text in ("Номи маҳсулотро нависед", "Танҳо рақам", "Категорияро интихоб", "Ин файл акс нест"):
+            self.assertContains(response, text)
+        self.assertFalse(Product.objects.exists())
+
+    def test_categories(self):
+        self.client.post("/magoza/category/new/", {"name": "Соат"})
+        watches = Category.objects.get(slug="soat")
+        self.assertContains(self.client.post("/magoza/category/new/", {"name": "соат"}), "аллакай ҳаст")
+        self.client.post(f"/magoza/category/{watches.pk}/delete/")
+        self.assertFalse(Category.objects.filter(slug="soat").exists())
+
+        self.add()
+        self.client.post(f"/magoza/category/{self.bracelets.pk}/delete/")
+        self.assertTrue(Category.objects.get(pk=self.bracelets.pk).is_active)  # has a product
+
+        rings = Category.objects.get(slug="rings")
+        self.client.post(f"/magoza/category/{rings.pk}/delete/")
+        self.assertNotIn("rings", [c["slug"] for c in self.client.get("/").context["store_data"]["categories"]])
+        self.client.post("/magoza/category/new/", {"name": "ангуштарин"})  # brings it back
+        self.assertTrue(Category.objects.get(pk=rings.pk).is_active)
+
+    def test_samples_can_be_removed(self):
+        self.client.post("/magoza/samples/")
+        self.assertEqual(self.client.get("/").context["store_data"]["products"], [])
+
+    def test_manual_and_automatic_price(self):
+        self.client.post("/magoza/price/", {"rate_585": "500", "rate_750": "640,5"})
+        self.assertEqual(self.client.get("/").context["rates"], {"585": 500.0, "750": 640.5})
+        with mock.patch("gold.rates._try", return_value=Decimal("1000")):
+            self.client.post("/magoza/price/", {"auto_rates": "on", "markup_percent": "10"})
+        self.assertEqual(GoldRate.objects.get(purity="585").price_per_gram, Decimal("644"))  # 643.5
+        self.assertEqual(self.client.get("/magoza/price/").status_code, 200)
+
+    def test_customer_requests(self):
+        item = ContactRequest.objects.create(name="Мадина", phone="+992918701001")
+        self.assertContains(self.client.get("/magoza/"), "tel:+992918701001")
+        self.client.post(f"/magoza/request/{item.pk}/done/")
+        self.assertNotContains(self.client.get("/magoza/"), "Мадина")
+
+    def test_status(self):
+        self.assertTrue(self.client_class().get("/status/").json()["owner_page_ready"])
+
+
+class GoldRateTests(TestCase):
+    ANSWERS = {
+        "gold-api": '{"price": 3110.34768}',
+        "nbt.tj": "<Valute><CharCode>USD</CharCode>\n <Nominal>1</Nominal>\n <Name>US Dollar</Name>\n <Value>10.0</Value></Valute>",
+        "jsdelivr": '{"xau": {"tjs": 31103.4768}}',
+    }
+
+    def answers(self, **changes):
+        texts = {**self.ANSWERS, **{key.replace("_", "-"): value for key, value in changes.items()}}
+
+        def get(url):
+            text = next(value for key, value in texts.items() if key in url)
+            if text is None:
+                raise OSError("no connection")
+            return text
+        return mock.patch("gold.rates._get", side_effect=get)
+
+    def test_price_from_the_rate(self):
+        with self.answers():
+            self.assertTrue(rates.refresh())
+        self.assertEqual(GoldRate.objects.get(purity="585").price_per_gram, Decimal("585"))
+        with mock.patch("gold.rates._get") as get:
+            self.assertTrue(rates.refresh())  # fresh enough: nobody is asked
+        get.assert_not_called()
+
+    def test_backup_source_and_no_internet(self):
+        with self.answers(gold_api=None):
+            self.assertTrue(rates.refresh())
+        with self.answers(gold_api=None, jsdelivr=None):
+            self.assertFalse(rates.refresh(force=True))
+        self.assertEqual(GoldRate.objects.get(purity="999").price_per_gram, Decimal("999"))
+
+    def test_strange_jump_is_ignored_unless_confirmed(self):
+        with self.answers():
+            rates.refresh()
+        with self.answers(gold_api='{"price": 9000}'):
+            self.assertFalse(rates.refresh(force=True))
+        self.assertEqual(GoldRate.objects.get(purity="585").price_per_gram, Decimal("585"))
+        with self.answers(gold_api='{"price": 4665.52152}', jsdelivr='{"xau": {"tjs": 46655.2152}}'):
+            self.assertTrue(rates.refresh(force=True))
+        self.assertEqual(GoldRate.objects.get(purity="585").price_per_gram, Decimal("878"))  # 877.5
+
+    def test_manual_mode_is_never_overwritten(self):
+        ShopSettings.load()
+        ShopSettings.objects.update(auto_rates=False)
+        GoldRate.objects.create(purity="585", price_per_gram=500)
+        with self.answers():
+            self.assertFalse(rates.refresh(force=True))
+        self.assertEqual(GoldRate.objects.get().price_per_gram, 500)

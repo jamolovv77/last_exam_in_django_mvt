@@ -27,6 +27,8 @@ services:
           name: saidgold-store-db
           property: connectionString
       # Asked for in the Render dashboard on first deploy (never stored in git).
+      - key: PANEL_PASSWORD  # opens /magoza/, at least 8 characters
+        sync: false
       - key: EMAIL_HOST_USER
         sync: false
       - key: EMAIL_HOST_PASSWORD

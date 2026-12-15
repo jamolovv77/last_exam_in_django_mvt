@@ -1,0 +1,77 @@
+{% extends "panel/base.html" %}
+{% block back %}<span class="brand">SAIDGOLD</span>{% endblock %}
+{% block main %}
+<h1>Мағозаи ман</h1>
+<p class="lead">Чӣ кор кардан мехоҳед? Яке аз тугмаҳоро пахш кунед.</p>
+
+{% if data_at_risk %}
+<p class="note error"><b>Диққат!</b> Базаи доимӣ ҳанӯз пайваст нест. Он чӣ ҳозир илова мекунед, баъди аз нав ба кор даромадани сервер гум мешавад.</p>
+{% endif %}
+
+<div class="actions">
+  <a class="action main" href="{% url 'panel-product-new' %}"><b>＋ Маҳсулоти нав</b><span>Акс, ном, вазн ва нархро нависед</span></a>
+  <a class="action" href="{% url 'panel-category-new' %}"><b>＋ Категорияи нав</b><span>Масалан: Дастпона, Занҷир</span></a>
+  <a class="action" href="{% url 'panel-rates' %}"><b>Нархи тилло</b>
+    <span>{% if main_rate %}585: {{ main_rate.price_per_gram|floatformat:0 }} сомонӣ барои 1 грамм · {% if shop.auto_rates %}худкор{% else %}дастӣ{% endif %}{% else %}Ҳанӯз навишта нашудааст{% endif %}</span></a>
+</div>
+
+{% if requests %}
+<section>
+  <h2>Ба ин мизоҷон занг занед <span class="count">{{ requests|length }}</span></h2>
+  <p class="hint">Онҳо дар сайт рақами худро монданд. Баъди гап задан «Занг задам»-ро пахш кунед.</p>
+  {% for item in requests %}
+  <div class="row request">
+    <div class="row-text"><b>{{ item.name }}</b><span>{{ item.created_at|date:"d.m.Y H:i" }}{% if item.product %} · {{ item.product }}{% endif %}</span>{% if item.message %}<p>{{ item.message }}</p>{% endif %}</div>
+    <div class="row-buttons">
+      <a class="btn small main" href="tel:{{ item.phone }}">{{ item.phone }}</a>
+      <form method="post" action="{% url 'panel-request-done' item.pk %}">{% csrf_token %}<button class="btn small" type="submit">Занг задам</button></form>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section>
+  <h2>Маҳсулоти ман <span class="count">{{ products|length }}</span></h2>
+  {% if products %}<p class="hint">Барои иваз ё нест кардан маҳсулотро пахш кунед.</p>{% endif %}
+  <div class="list">
+  {% for product in products %}
+    <a class="row" href="{% url 'panel-product' product.pk %}">
+      {% if product.image %}<img src="{{ product.image.url }}" alt="" loading="lazy" width="72" height="72">{% else %}<span class="no-photo">Акс нест</span>{% endif %}
+      <span class="row-text"><b>{{ product.name }}</b>
+        <span>{{ product.category.name }} · {% if product.price %}{{ product.final_price|floatformat:0 }} сомонӣ{% else %}нарх нест{% endif %}</span>
+        {% if not product.is_published or not product.is_available %}<em>Дар сайт пинҳон</em>{% endif %}</span>
+      <span class="edit">Иваз кардан</span>
+    </a>
+  {% empty %}
+    <p class="empty">Ҳанӯз маҳсулот нест. Тугмаи «＋ Маҳсулоти нав»-ро пахш кунед.</p>
+  {% endfor %}
+  </div>
+</section>
+
+<section>
+  <h2>Категорияҳо <span class="count">{{ categories|length }}</span></h2>
+  <p class="hint">Категория гурӯҳи маҳсулот аст. Масалан, ҳамаи дастпонаҳо дар «Дастпона» меистанд.</p>
+  <div class="list">
+  {% for category in categories %}
+    <a class="row" href="{% url 'panel-category' category.pk %}">
+      {% if category.cover %}<img src="{{ category.cover }}" alt="" loading="lazy" width="72" height="72">{% else %}<span class="no-photo">Акс нест</span>{% endif %}
+      <span class="row-text"><b>{{ category.name }}</b><span>{{ category.total }} маҳсулот</span></span>
+      <span class="edit">Иваз кардан</span>
+    </a>
+  {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>Маҳсулоти намунавӣ</h2>
+  {% if shop.show_samples %}
+  <p>Дар категорияҳои холӣ ҳоло акси намунавӣ меистад (бо навиштаи «Намуна»), то сайт холӣ набошад. Вақте ки маҳсулоти худатон бисёр шуд, онҳоро гиред.</p>
+  {% else %}
+  <p>Ҳоло дар сайт танҳо маҳсулоти худи шумо меистад.</p>
+  {% endif %}
+  <form method="post" action="{% url 'panel-samples' %}">{% csrf_token %}<button class="btn" type="submit">{% if shop.show_samples %}Намунаҳоро гирифтан{% else %}Намунаҳоро баргардондан{% endif %}</button></form>
+</section>
+
+<form class="leave" method="post" action="{% url 'panel-logout' %}">{% csrf_token %}<button type="submit">Баромадан аз ин саҳифа</button></form>
+{% endblock %}

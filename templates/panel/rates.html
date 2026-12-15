@@ -1,0 +1,36 @@
+{% extends "panel/base.html" %}
+{% block title %}Нархи тилло{% endblock %}
+{% block main %}
+<h1>Нархи тилло</h1>
+<p class="lead">Ин нарх барои 1 грамм аст. Он дар боло ва дар ҳисобкунаки сайт меистад.</p>
+{% if form.errors %}<p class="note error" role="alert">Як чиз нодуруст аст. Ба навиштаи сурх нигоҳ кунед.</p>{% endif %}
+
+{% if current %}
+<div class="card">
+  <p class="question">Ҳозир дар сайт</p>
+  <table>{% for purity, price in current.items %}<tr><th>{{ purity }}</th><td>{{ price|floatformat:0 }} сомонӣ</td></tr>{% endfor %}</table>
+  {% if shop.auto_rates and shop.rates_checked_at %}<p class="hint">Охирин навсозӣ: {{ shop.rates_checked_at|date:"d.m.Y, H:i" }}</p>{% endif %}
+</div>
+{% endif %}
+
+<form method="post" novalidate data-panel-form>
+  {% csrf_token %}
+  <label class="check card">{{ form.auto_rates }} <span>Нарх худаш иваз шавад<small>Сайт ҳар 3 соат нархи ҷаҳонии тилло ва курси Бонки миллиро мебинад. Агар худатон навиштан хоҳед, ин нишонаро гиред.</small></span></label>
+
+  <div class="card" data-when="auto">
+    <label class="question" for="{{ form.markup_percent.id_for_label }}">Иловаи мағоза</label>
+    <p class="hint">Курс нархи худи тиллост, бе кори усто. Масалан, агар 10 нависед, нарх 10% зиёд мешавад. Агар лозим набошад, холӣ монед.</p>
+    <div class="unit">{{ form.markup_percent }}<span>%</span></div>{{ form.markup_percent.errors }}
+  </div>
+
+  <div class="card" data-when="manual">
+    <p class="question">Нархи худатонро нависед</p>
+    <p class="hint">Барои 1 грамм, бо сомонӣ. Намунае, ки надоред, холӣ монед.</p>
+    {% for field in form.rate_fields %}
+    <div class="rate"><label for="{{ field.id_for_label }}">{{ field.label }}</label><div class="unit">{{ field }}<span>сомонӣ</span></div></div>{{ field.errors }}
+    {% endfor %}
+  </div>
+
+  <div class="save"><button class="btn main" type="submit" data-busy="Сабр кунед…">Захира кардан</button></div>
+</form>
+{% endblock %}

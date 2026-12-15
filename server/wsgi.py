@@ -16,6 +16,7 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'server.settings')
 application = get_wsgi_application()
 
 # Free Render instance: stay awake 24/7 (does nothing on other hosts).
-from gold import keepalive  # noqa: E402
+from gold import keepalive, rates  # noqa: E402
 
 keepalive.start()
+rates.start()  # gold price, every 3 hours

@@ -5,6 +5,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import logout
 from django.core.mail import send_mail
+from django.db import connection
 from django.db.models import Count, F, Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -12,7 +13,8 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from .forms import ContactForm
-from .models import Category, GoldRate, Product, Testimonial
+from .models import Category, GoldRate, Product, ShopSettings, StoredFile, Testimonial
+from .panel import panel_ready
 from .showcase import DEFAULT_CATEGORY_PHOTO, SHOWCASE, photo_url
 
 logger = logging.getLogger(__name__)
@@ -59,9 +61,9 @@ def _storefront_context(request):
         "name": product.name,
         "category": product.category.slug,
         "description": product.description,
-        "price": _number(product.final_price()),
-        "old_price": _number(product.price) if product.is_discounted and product.discount_percent else None,
-        "discount": product.discount_percent if product.is_discounted else 0,
+        "price": _number(product.final_price()) or None,  # no price = "ask us"
+        "old_price": _number(product.price) or None if product.is_discounted and product.discount_percent else None,
+        "discount": product.discount_percent if product.is_discounted and product.price else 0,
         "weight": _number(product.weight_grams) if product.weight_grams and product.weight_grams > 0 else None,
         "purity": product.purity,
         "size": product.size,
@@ -71,11 +73,12 @@ def _storefront_context(request):
     } for product in products]
 
     # Fill categories without real products with clearly-labelled samples.
-    if settings.SITE["show_samples"]:
+    if settings.SITE["show_samples"] and ShopSettings.load().show_samples:
+        removed = set(Category.objects.filter(is_active=False).values_list("slug", flat=True))
         filled = {p["category"] for p in products_data}
         known = {c["slug"] for c in categories_data}
         for sample in SHOWCASE:
-            if sample["slug"] in filled:
+            if sample["slug"] in filled or sample["slug"] in removed:
                 continue
             if sample["slug"] not in known:
                 categories_data.append({
@@ -188,6 +191,26 @@ def contact(request):
         return JsonResponse({"ok": True})
     messages.success(request, "Ташаккур! Мо ба зудӣ ба шумо занг мезанем.")
     return redirect("/#contact")
+
+
+@require_GET
+def media_file(request, name):
+    """A photo kept in the database. File names never repeat, so browsers may keep it."""
+    stored = get_object_or_404(StoredFile, name=name)
+    response = HttpResponse(bytes(stored.content), content_type="image/jpeg")
+    response["Cache-Control"] = "public, max-age=31536000, immutable"
+    return response
+
+
+@require_GET
+def status(request):
+    """Short self-check after a deploy; shows no private data."""
+    return JsonResponse({
+        "database": connection.vendor,
+        "photos_in_database": settings.MEDIA_IN_DB,
+        "owner_page_ready": panel_ready(),
+        "gold_price_updated": ShopSettings.load().rates_checked_at,
+    })
 
 
 @require_GET

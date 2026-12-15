@@ -1,0 +1,75 @@
+{% extends "panel/base.html" %}
+{% block title %}{% if product %}Иваз кардан{% else %}Маҳсулоти нав{% endif %}{% endblock %}
+{% block main %}
+<h1>{% if product %}{{ product.name }}{% else %}Маҳсулоти нав{% endif %}</h1>
+<p class="lead">{% if product %}Чизеро, ки лозим аст, иваз кунед ва дар поён «Захира кардан»-ро пахш кунед.{% else %}Аз боло ба поён пур кунед. Дар охир тугмаи тиллоиро пахш кунед.{% endif %}</p>
+{% if form.errors %}<p class="note error" role="alert">Як чиз нодуруст аст. Ба навиштаи сурх нигоҳ кунед.</p>{% endif %}
+<form method="post" enctype="multipart/form-data" novalidate data-panel-form>
+  {% csrf_token %}
+
+  <div class="card">
+    <p class="question"><i>1</i> Акс</p>
+    <p class="hint">Маҳсулотро дар ҷои равшан аз наздик акс гиред.</p>
+    <label class="photo">
+      <img id="preview" alt="" {% if product.image %}src="{{ product.image.url }}"{% else %}hidden{% endif %}>
+      <span class="btn" id="photoText">{% if product.image %}Акси дигар интихоб кардан{% else %}Акс интихоб кардан{% endif %}</span>
+      {{ form.image }}
+    </label>
+    {{ form.image.errors }}
+  </div>
+
+  <div class="card">
+    <label class="question" for="{{ form.name.id_for_label }}"><i>2</i> Ном</label>
+    <p class="hint">Масалан: Ангуштарини арӯсӣ</p>
+    {{ form.name }}{{ form.name.errors }}
+  </div>
+
+  <div class="card">
+    <p class="question"><i>3</i> Категория</p>
+    <p class="hint">Ин маҳсулот чист? Якеашро пахш кунед.</p>
+    <div class="chips">{% for radio in form.category %}<label>{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div>
+    {{ form.category.errors }}
+  </div>
+
+  <div class="card">
+    <p class="question"><i>4</i> Намунаи тилло (проба)</p>
+    <p class="hint">Рақаме, ки дар худи тилло навишта шудааст. Бештар 585 аст.</p>
+    <div class="chips">{% for radio in form.purity %}<label>{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div>
+    {{ form.purity.errors }}
+  </div>
+
+  <div class="card">
+    <label class="question" for="{{ form.weight_grams.id_for_label }}"><i>5</i> Вазн</label>
+    <p class="hint">Бо грамм, масалан 5,2. Агар надонед, холӣ монед.</p>
+    <div class="unit">{{ form.weight_grams }}<span>грамм</span></div>{{ form.weight_grams.errors }}
+  </div>
+
+  <div class="card">
+    <label class="question" for="{{ form.price.id_for_label }}"><i>6</i> Нарх</label>
+    <p class="hint">Нархи пурраи маҳсулот. Агар холӣ монед, дар сайт «Нархро пурсед» навишта мешавад.</p>
+    <div class="unit">{{ form.price }}<span>сомонӣ</span></div>{{ form.price.errors }}
+    <p class="tip" id="goldCost" hidden></p>
+  </div>
+
+  <details class="card" {% if form.discount_percent.errors or form.size.errors or form.description.errors %}open{% endif %}>
+    <summary>Боз навиштан (шарт нест)</summary>
+    <label class="question" for="{{ form.discount_percent.id_for_label }}">Тахфиф (арзон кардан)</label>
+    <p class="hint">Масалан 10. Сайт нархро худаш 10% кам мекунад.</p>
+    <div class="unit">{{ form.discount_percent }}<span>%</span></div>{{ form.discount_percent.errors }}
+    <label class="question" for="{{ form.size.id_for_label }}">Андоза</label>
+    <p class="hint">Масалан: 17 ё 45 см</p>
+    {{ form.size }}{{ form.size.errors }}
+    <label class="question" for="{{ form.description.id_for_label }}">Тавсиф</label>
+    <p class="hint">Дар бораи маҳсулот ду-се калима.</p>
+    {{ form.description }}{{ form.description.errors }}
+  </details>
+
+  <label class="check card">{{ form.is_published }} <span>Дар сайт нишон диҳед<small>Агар маҳсулот фурӯхта шуда бошад, ин нишонаро гиред.</small></span></label>
+
+  <div class="save"><button class="btn main" type="submit" data-busy="Захира шуда истодааст…">{% if product %}Захира кардан{% else %}Дар сайт гузоштан{% endif %}</button></div>
+</form>
+{% if product %}
+<form class="delete" method="post" action="{% url 'panel-product-delete' product.pk %}" data-confirm="«{{ product.name }}» тамоман нест карда шавад?">{% csrf_token %}<button class="btn danger" type="submit">Маҳсулотро нест кардан</button></form>
+{% endif %}
+{{ rates|json_script:"rates" }}
+{% endblock %}
