@@ -4,7 +4,7 @@
  * Data comes from the server as JSON (<script id="store-data">).
  */
 import { getLang, onLangChange, t } from "./i18n.js";
-import { dismissSheet, initSheetSwipe, lockScroll, observeReveal, observeSeen, reducedMotion, toast } from "./ui.js";
+import { dismissSheet, initSheetSwipe, lockScroll, observeReveal, observeSeen, reducedMotion, resetSheet, toast } from "./ui.js";
 
 const FAV_KEY = "saidgold-favorites";
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -261,6 +261,7 @@ export function initCatalog() {
           <p class="detail-note">${t("detail.note")}</p>
         </div>
       </div>`;
+    resetSheet(modalCard);
     openDialog(el.modal, "modal");
     modalCard.scrollTop = 0;
   }

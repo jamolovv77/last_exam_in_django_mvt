@@ -163,16 +163,22 @@ export function observeSeen(grid) {
 
 /* ---------- Bottom sheet: swipe down to close (phones) ---------- */
 export const isPhone = () => window.matchMedia("(max-width: 720px)").matches;
-const OFF_SCREEN = { transform: "translateY(100%)" };
+let closingSheet = null; // the running slide-away animation
+
+/** Stop the slide-away and put the sheet back in place (also when reopened mid-way). */
+export function resetSheet(card) {
+  closingSheet?.cancel(); // a cancelled animation never calls onfinish
+  closingSheet = null;
+  card.style.transform = "";
+}
 
 /** Slide the sheet away, then call onClose. Closes at once on desktop. */
 export function dismissSheet(card, onClose) {
   if (!isPhone() || reducedMotion || !card.animate) { onClose(); card.style.transform = ""; return; }
-  if (card.dataset.closing) return;
-  card.dataset.closing = "1";
-  const slide = card.animate([{ transform: card.style.transform || "none" }, OFF_SCREEN], { duration: 240, easing: "ease-in", fill: "forwards" });
-  const finish = () => { delete card.dataset.closing; onClose(); card.style.transform = ""; slide.cancel(); };
-  slide.finished.then(finish, finish);
+  if (closingSheet) return;
+  closingSheet = card.animate([{ transform: card.style.transform || "none" }, { transform: "translateY(100%)" }],
+    { duration: 240, easing: "ease-in", fill: "forwards" });
+  closingSheet.onfinish = () => { onClose(); resetSheet(card); };
 }
 
 export function initSheetSwipe(card, onClose) {
