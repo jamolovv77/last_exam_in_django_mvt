@@ -1,11 +1,14 @@
 # Keeps the free Render instance awake: Render puts free web services to sleep
 # after 15 minutes without visitors, and waking up takes 25-60 seconds.
-# GitHub runs this every 10 minutes on its own servers (no computer needs to be on).
+# Backup only: the site keeps itself awake (gold/keepalive.py). This wakes it up
+# again if Render restarts it. GitHub may delay or skip scheduled runs.
 name: Keep site awake
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "3,13,23,33,43,53 * * * *"  # off the busy :00 minute
+  push:
+    branches: [main]
   workflow_dispatch: {}
 
 jobs:

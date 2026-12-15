@@ -14,3 +14,8 @@ from django.core.wsgi import get_wsgi_application
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'server.settings')
 
 application = get_wsgi_application()
+
+# Free Render instance: stay awake 24/7 (does nothing on other hosts).
+from gold import keepalive  # noqa: E402
+
+keepalive.start()

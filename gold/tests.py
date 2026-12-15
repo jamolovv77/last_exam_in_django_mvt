@@ -1,9 +1,12 @@
+import os
 from decimal import Decimal
+from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.test import TestCase, override_settings
 
+from . import keepalive
 from .forms import normalize_phone
 from .models import Category, ContactRequest, Product
 
@@ -118,3 +121,29 @@ class AccountTests(TestCase):
 
     def test_logout_requires_post(self):
         self.assertEqual(self.client.get("/logout/").status_code, 405)
+
+
+class KeepAliveTests(TestCase):
+    def setUp(self):
+        keepalive._started.clear()
+        self.addCleanup(keepalive._started.clear)
+
+    def start_with(self, env):
+        with mock.patch.dict(os.environ, env), mock.patch("gold.keepalive.threading.Thread") as thread:
+            if "RENDER_EXTERNAL_HOSTNAME" not in env:
+                os.environ.pop("RENDER_EXTERNAL_HOSTNAME", None)
+            return [keepalive.start(), keepalive.start()], thread
+
+    def test_runs_once_and_only_on_render(self):
+        results, thread = self.start_with({"RENDER_EXTERNAL_HOSTNAME": "x.onrender.com"})
+        self.assertEqual(results, [True, False])
+        self.assertEqual(thread.call_args.kwargs["args"], ("https://x.onrender.com/robots.txt",))
+
+    def test_off_locally_and_when_disabled(self):
+        self.assertEqual(self.start_with({})[0], [False, False])
+        self.assertEqual(self.start_with(
+            {"RENDER_EXTERNAL_HOSTNAME": "x.onrender.com", "KEEP_ALIVE": "False"})[0], [False, False])
+
+    def test_failed_ping_never_raises(self):
+        with mock.patch("gold.keepalive.urllib.request.urlopen", side_effect=OSError("down")):
+            self.assertIsNone(keepalive.ping("https://x.onrender.com/"))
