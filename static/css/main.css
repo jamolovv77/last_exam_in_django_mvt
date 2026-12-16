@@ -228,7 +228,7 @@ p { margin: 0 0 1em; }
 .brand-text { font-weight: 700; letter-spacing: .24em; font-size: .95rem; line-height: 1.1; }
 .brand-text small { display: block; margin-top: 4px; color: var(--muted); font-size: .66rem; font-weight: 500; letter-spacing: .14em; }
 
-.main-nav { display: flex; gap: clamp(16px, 2.2vw, 32px); }
+.main-nav { display: flex; gap: clamp(14px, calc(6vw - 56px), 32px); white-space: nowrap; }
 .main-nav a {
   position: relative; padding: 6px 0;
   color: var(--muted); font-size: .9rem; font-weight: 500;
@@ -241,6 +241,12 @@ p { margin: 0 0 1em; }
 }
 .main-nav a:hover, .main-nav a.is-active { color: var(--text); }
 .main-nav a:hover::after, .main-nav a.is-active::after { transform: scaleX(1); transform-origin: left; }
+
+.main-nav .nav-price { color: var(--gold-hi); font-weight: 600; }
+.mobile-nav nav .nav-price { color: var(--gold-hi); }
+
+/* Phones and tablets: the gold price right under the header, until the page is scrolled. */
+.price-bar { display: none; }
 
 .header-actions { display: flex; align-items: center; gap: 10px; }
 .account { display: flex; align-items: center; gap: 8px; }
@@ -362,7 +368,7 @@ p { margin: 0 0 1em; }
 .scroll-cue span { position: absolute; left: 50%; top: 8px; width: 3px; height: 8px; margin-left: -1.5px; border-radius: 2px; background: var(--gold); animation: scrollCue 1.8s var(--ease) infinite; }
 
 /* Gold rate strip */
-.rate-strip { overflow: hidden; border-block: 1px solid var(--line); background: var(--bg-2); }
+.rate-strip { display: block; overflow: hidden; border-block: 1px solid var(--line); background: var(--bg-2); }
 .rate-track { display: flex; width: max-content; animation: marquee 32s linear infinite; }
 .rate-group { display: flex; align-items: center; gap: 36px; padding: 16px 18px; white-space: nowrap; }
 .rate-label { color: var(--gold); font-size: .76rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; }
@@ -747,6 +753,16 @@ p { margin: 0 0 1em; }
   .main-nav { display: none; }
   .menu-toggle { display: inline-grid; }
   .account-name { display: none; }
+  .price-bar {
+    position: absolute; inset: 100% 0 auto; display: flex; align-items: center; gap: 12px; height: 44px;
+    padding-inline: var(--gutter); border-block: 1px solid var(--line); background: rgb(23 19 15 / 92%); font-size: .9rem;
+    transition: opacity .25s, visibility .25s, transform .25s var(--ease);
+  }
+  .price-bar b { color: var(--gold-hi); font-weight: 600; }
+  .price-bar > span { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .price-bar svg { flex: none; width: 14px; height: 14px; color: var(--gold); transform: rotate(45deg); }
+  .site-header.is-scrolled .price-bar, .is-locked .price-bar { opacity: 0; visibility: hidden; transform: translateY(-8px); }
+  .hero { padding-top: calc(var(--header-h) + 76px); }
 }
 
 @media (max-width: 980px) {

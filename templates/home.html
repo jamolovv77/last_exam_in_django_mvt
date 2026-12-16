@@ -22,67 +22,7 @@
 
 <a class="skip-link" href="#main" data-i18n="skip">Гузариш ба мундариҷа</a>
 
-<header class="site-header" id="siteHeader">
-  <div class="header-inner">
-    <a class="brand" href="{% url 'home' %}#home" aria-label="SAIDGOLD — саҳифаи асосӣ">
-      <span class="brand-mark">S</span>
-      <span class="brand-text">SAIDGOLD<small data-i18n="brand.tag">Душанбе · аз {{ site.founded }}</small></span>
-    </a>
-
-    <nav class="main-nav" aria-label="Навигатсияи асосӣ">
-      <a href="#home" data-nav data-i18n="nav.home">Асосӣ</a>
-      <a href="#about" data-nav data-i18n="nav.about">Дар бораи мо</a>
-      <a href="#catalog" data-nav data-i18n="nav.catalog">Коллексия</a>
-      <a href="#tools" data-nav data-i18n="nav.tools">Ҳисобкунак</a>
-      <a href="#faq" data-nav data-i18n="nav.faq">Саволҳо</a>
-      <a href="#contact" data-nav data-i18n="nav.contact">Тамос</a>
-    </nav>
-
-    <div class="header-actions">
-      <div class="lang-switch" role="group" aria-label="Забон / Язык">
-        <button type="button" data-lang="tg" aria-pressed="true">TJ</button>
-        <button type="button" data-lang="ru" aria-pressed="false">RU</button>
-      </div>
-      <button class="icon-btn fav-toggle" type="button" id="favToggle" aria-label="Дӯстдоштаҳо" data-i18n-aria="fav.title">
-        <svg aria-hidden="true"><use href="#i-heart"></use></svg>
-        <span class="badge" id="favCount" hidden>0</span>
-      </button>
-      {% if user.is_authenticated %}
-        <div class="account">
-          <span class="account-name" title="{{ user.username }}">{{ user.username }}</span>
-          {% if user.is_staff %}<a class="chip-link" href="{% url 'admin:index' %}" data-i18n="nav.admin">Идоракунӣ</a>{% endif %}
-          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="chip-link" type="submit" data-i18n="nav.logout">Баромадан</button></form>
-        </div>
-      {% endif %}
-      <a class="btn btn-gold btn-sm header-cta" href="{{ site.whatsapp_url }}" target="_blank" rel="noopener">
-        <svg aria-hidden="true"><use href="#i-whatsapp"></use></svg><span data-i18n="cta.write">Навиштан</span>
-      </a>
-      <button class="icon-btn menu-toggle" type="button" id="menuToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Меню">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </div>
-  <div class="scroll-progress" aria-hidden="true"><i id="scrollProgress"></i></div>
-</header>
-
-<div class="mobile-nav" id="mobileNav" hidden>
-  <nav aria-label="Менюи мобилӣ">
-    <a href="#home" data-i18n="nav.home">Асосӣ</a>
-    <a href="#about" data-i18n="nav.about">Дар бораи мо</a>
-    <a href="#collections" data-i18n="nav.collections">Категорияҳо</a>
-    <a href="#catalog" data-i18n="nav.catalog">Коллексия</a>
-    <a href="#tools" data-i18n="nav.tools">Ҳисобкунак</a>
-    <a href="#process" data-i18n="nav.process">Чӣ гуна харидан</a>
-    <a href="#faq" data-i18n="nav.faq">Саволҳо</a>
-    <a href="#contact" data-i18n="nav.contact">Тамос</a>
-  </nav>
-  <div class="mobile-nav-footer">
-    {% if user.is_authenticated %}
-      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-ghost" type="submit" data-i18n="nav.logout">Баромадан</button></form>
-    {% endif %}
-    <a class="btn btn-gold" href="tel:{{ site.phone_primary }}"><svg aria-hidden="true"><use href="#i-phone"></use></svg>{{ site.phone_primary_display }}</a>
-  </div>
-</div>
+{% include "partials/header.html" with root="" %}
 
 <main id="main">
 
@@ -122,7 +62,7 @@
   </section>
 
   {% if rates %}
-  <div class="rate-strip" aria-label="Нархи тилло имрӯз">
+  <a class="rate-strip" href="{% url 'prices' %}" aria-label="Нархи тилло имрӯз">
     <div class="rate-track">
       {% for i in "12" %}
       <div class="rate-group" {% if forloop.counter == 2 %}aria-hidden="true"{% endif %}>
@@ -131,7 +71,7 @@
       </div>
       {% endfor %}
     </div>
-  </div>
+  </a>
   {% endif %}
 
   <!-- ============ ABOUT ============ -->
@@ -409,46 +349,7 @@
   </section>
 </main>
 
-<footer class="site-footer">
-  <div class="container footer-grid">
-    <div class="footer-brand">
-      <a class="brand" href="#home"><span class="brand-mark">S</span><span class="brand-text">SAIDGOLD<small data-i18n="brand.tag">Душанбе · аз {{ site.founded }}</small></span></a>
-      <p data-i18n="footer.about">Ҷавоҳироти тиллоӣ барои тӯй, туҳфа ва ҳар рӯз. Садбарг Тиҷоратӣ Сентер, Душанбе.</p>
-    </div>
-    <div>
-      <h4 data-i18n="footer.nav">Саҳифаҳо</h4>
-      <ul>
-        <li><a href="#about" data-i18n="nav.about">Дар бораи мо</a></li>
-        <li><a href="#catalog" data-i18n="nav.catalog">Коллексия</a></li>
-        <li><a href="#tools" data-i18n="nav.tools">Ҳисобкунак</a></li>
-        <li><a href="#faq" data-i18n="nav.faq">Саволҳо</a></li>
-      </ul>
-    </div>
-    <div>
-      <h4 data-i18n="footer.contact">Тамос</h4>
-      <ul>
-        <li><a href="tel:{{ site.phone_primary }}">+992 {{ site.phone_primary_display }}</a></li>
-        <li><a href="tel:{{ site.phone_secondary }}">+992 {{ site.phone_secondary_display }}</a></li>
-        <li><a href="{{ site.map_url }}" target="_blank" rel="noopener" data-i18n="contact.addressV">Садбарг Тиҷоратӣ Сентер, ошёнаи 1</a></li>
-      </ul>
-    </div>
-    <div>
-      <h4 data-i18n="footer.social">Шабакаҳо</h4>
-      <div class="footer-socials">
-        <a href="{{ site.whatsapp_url }}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg aria-hidden="true"><use href="#i-whatsapp"></use></svg></a>
-        <a href="{{ site.telegram_url }}" target="_blank" rel="noopener" aria-label="Telegram"><svg aria-hidden="true"><use href="#i-telegram"></use></svg></a>
-        {% if site.instagram_url %}<a href="{{ site.instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true"><use href="#i-instagram"></use></svg></a>{% endif %}
-      </div>
-    </div>
-  </div>
-  <div class="container footer-bottom">
-    <span>© <span id="year">2026</span> SAIDGOLD · <span data-i18n="footer.rights">Ҳамаи ҳуқуқҳо ҳифз шудаанд</span></span>
-    <a href="#home" data-i18n="footer.top">Ба боло ↑</a>
-  </div>
-</footer>
-
-<a class="fab-whatsapp" href="{{ site.whatsapp_url }}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg aria-hidden="true"><use href="#i-whatsapp"></use></svg></a>
-<button class="to-top" id="toTop" type="button" aria-label="Ба боло"><svg aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+{% include "partials/footer.html" with root="" %}
 
 <!-- Product modal -->
 <div class="modal" id="productModal" hidden>

@@ -10,7 +10,7 @@ from django.test import TestCase, override_settings
 
 from PIL import Image
 
-from . import keepalive, rates
+from . import keepalive, metals, rates
 from .forms import normalize_phone
 from .models import Category, ContactRequest, GoldRate, Product, ShopSettings, StoredFile
 
@@ -312,3 +312,69 @@ class GoldRateTests(TestCase):
         with self.answers():
             self.assertFalse(rates.refresh(force=True))
         self.assertEqual(GoldRate.objects.get().price_per_gram, 500)
+
+
+class PricesPageTests(TestCase):
+    DAY = '{"usd": {"xau": 0.00025, "xag": 0.025, "xpt": 0.001, "xpd": 0.0012, "tjs": 10}}'
+    BANK = "".join(f"<CharCode>{code}</CharCode> <Nominal>{size}</Nominal> <Name>x</Name> <Value>{value}</Value>"
+                   for code, size, value in (("USD", 1, 10), ("RUB", 10, 1.2)))
+
+    def setUp(self):
+        metals.reset()
+        self.addCleanup(metals.reset)
+
+    def load(self, gold=4200):
+        def get(url):
+            if "jsdelivr" in url:
+                return self.DAY
+            if "nbt.tj" in url:
+                return self.BANK
+            return '{"price": %s}' % {"XAU": gold, "XAG": 41, "XPT": 1000, "XPD": 830}[url[-3:]]
+        with mock.patch("gold.metals._get", side_effect=get):
+            metals.update_history()
+            metals.update_currencies()
+            metals.update_live()
+
+    def test_page_works_before_any_data(self):
+        self.assertEqual(self.client.get("/narkh/").status_code, 200)
+        self.assertEqual(self.client.get("/narkh/now.json").json()["metals"], {})
+        self.assertEqual(self.client.get("/narkh/history.json").json(), {"days": []})
+
+    def test_live_prices_and_history(self):
+        self.load()
+        now = self.client.get("/narkh/now.json").json()
+        self.assertEqual(now["metals"]["XAU"], {"usd": 4200.0, "before": 4000.0})
+        self.assertEqual(now["currencies"]["RUB"], [0.12, 0.12])
+        days = self.client.get("/narkh/history.json").json()["days"]
+        self.assertGreater(len(days), 120)
+        self.assertEqual(days, sorted(days))
+        self.assertEqual(days[0][1:], [4000.0, 40.0, 1000.0, 833.333, 10])
+
+    def test_json_never_touches_the_database(self):
+        with self.assertNumQueries(0):
+            self.client.get("/narkh/now.json")
+            self.client.get("/narkh/history.json")
+
+    def test_strange_price_is_ignored(self):
+        self.load(gold=9000)
+        self.assertEqual(metals.snapshot()["metals"]["XAU"], {"usd": 4000.0, "before": None})
+
+    def test_whole_site_shows_the_same_live_price(self):
+        self.load()
+        expected = rates.current_rates()["585"]
+        self.assertEqual(expected, Decimal("790"))  # 4200 x 10 / 31.1035 x 0.585 = 789.9
+        self.assertEqual(self.client.get("/").context["rates"]["585"], 790.0)
+        self.assertEqual(self.client.get("/narkh/").context["main_rate"], 790.0)
+
+    def test_manual_price_wins(self):
+        self.load()
+        ShopSettings.load()
+        ShopSettings.objects.update(auto_rates=False)
+        GoldRate.objects.create(purity="585", price_per_gram=500)
+        self.assertEqual(rates.current_rates(), {"585": Decimal("500")})
+
+    def test_links_to_the_page(self):
+        for path in ("/", "/narkh/"):
+            self.assertContains(self.client.get(path), 'href="/narkh/"')
+        self.assertContains(self.client.get("/narkh/"), 'href="/#catalog"')
+        self.assertContains(self.client.get("/sitemap.xml"), "/narkh/")

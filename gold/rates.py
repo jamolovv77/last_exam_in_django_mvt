@@ -111,6 +111,18 @@ def refresh(force=False):
     return True
 
 
+def current_rates():
+    """{purity: somoni per gram} for the site: live in automatic mode, else as saved."""
+    from . import metals
+    from .models import GoldRate, ShopSettings
+    shop = ShopSettings.load()
+    gram = metals.gold_gram() if shop.auto_rates else None
+    if gram and (not shop.pure_gram_price or _close(gram, shop.pure_gram_price, MAX_JUMP)):
+        gram = gram * (100 + shop.markup_percent) / 100
+        return {p: (gram * int(p) / 1000).quantize(Decimal("1"), ROUND_HALF_UP) for p in PURITIES}
+    return {rate.purity: rate.price_per_gram for rate in GoldRate.objects.all()}
+
+
 def _loop():
     pause = threading.Event()
     while True:

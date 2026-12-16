@@ -7,15 +7,14 @@
 
 {% if current %}
 <div class="card">
-  <p class="question">Ҳозир дар сайт</p>
+  <p class="question">Ҳозир дар сайт{% if shop.auto_rates %} · худкор{% endif %}</p>
   <table>{% for purity, price in current.items %}<tr><th>{{ purity }}</th><td>{{ price|floatformat:0 }} сомонӣ</td></tr>{% endfor %}</table>
-  {% if shop.auto_rates and shop.rates_checked_at %}<p class="hint">Охирин навсозӣ: {{ shop.rates_checked_at|date:"d.m.Y, H:i" }}</p>{% endif %}
 </div>
 {% endif %}
 
 <form method="post" novalidate data-panel-form>
   {% csrf_token %}
-  <label class="check card">{{ form.auto_rates }} <span>Нарх худаш иваз шавад<small>Сайт ҳар 3 соат нархи ҷаҳонии тилло ва курси Бонки миллиро мебинад. Агар худатон навиштан хоҳед, ин нишонаро гиред.</small></span></label>
+  <label class="check card">{{ form.auto_rates }} <span>Нарх худаш иваз шавад<small>Сайт худаш нархи ҷаҳонии тилло ва курси Бонки миллиро мебинад. Агар худатон навиштан хоҳед, ин нишонаро гиред.</small></span></label>
 
   <div class="card" data-when="auto">
     <label class="question" for="{{ form.markup_percent.id_for_label }}">Иловаи мағоза</label>

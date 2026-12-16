@@ -1,0 +1,67 @@
+{# root: address of the home page; empty when already there #}
+<header class="site-header" id="siteHeader">
+  <div class="header-inner">
+    <a class="brand" href="{% url 'home' %}#home" aria-label="SAIDGOLD — саҳифаи асосӣ">
+      <span class="brand-mark">S</span>
+      <span class="brand-text">SAIDGOLD<small data-i18n="brand.tag">Душанбе · аз {{ site.founded }}</small></span>
+    </a>
+
+    <nav class="main-nav" aria-label="Навигатсияи асосӣ">
+      <a href="{{ root }}#home" data-nav data-i18n="nav.home">Асосӣ</a>
+      <a class="nav-price{% if on_prices %} is-active{% endif %}" href="{% url 'prices' %}" data-i18n="nav.prices">Нархи тилло</a>
+      <a href="{{ root }}#about" data-nav data-i18n="nav.about">Дар бораи мо</a>
+      <a href="{{ root }}#catalog" data-nav data-i18n="nav.catalog">Коллексия</a>
+      <a href="{{ root }}#tools" data-nav data-i18n="nav.tools">Ҳисобкунак</a>
+      <a href="{{ root }}#faq" data-nav data-i18n="nav.faq">Саволҳо</a>
+      <a href="{{ root }}#contact" data-nav data-i18n="nav.contact">Тамос</a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="Забон / Язык">
+        <button type="button" data-lang="tg" aria-pressed="true">TJ</button>
+        <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+      </div>
+      {% if not on_prices %}<button class="icon-btn fav-toggle" type="button" id="favToggle" aria-label="Дӯстдоштаҳо" data-i18n-aria="fav.title">
+        <svg aria-hidden="true"><use href="#i-heart"></use></svg>
+        <span class="badge" id="favCount" hidden>0</span>
+      </button>{% endif %}
+      {% if user.is_authenticated %}
+        <div class="account">
+          <span class="account-name" title="{{ user.username }}">{{ user.username }}</span>
+          {% if user.is_staff %}<a class="chip-link" href="{% url 'admin:index' %}" data-i18n="nav.admin">Идоракунӣ</a>{% endif %}
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="chip-link" type="submit" data-i18n="nav.logout">Баромадан</button></form>
+        </div>
+      {% endif %}
+      <a class="btn btn-gold btn-sm header-cta" href="{{ site.whatsapp_url }}" target="_blank" rel="noopener">
+        <svg aria-hidden="true"><use href="#i-whatsapp"></use></svg><span data-i18n="cta.write">Навиштан</span>
+      </a>
+      <button class="icon-btn menu-toggle" type="button" id="menuToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"><i id="scrollProgress"></i></div>
+  {% if not on_prices %}
+  <a class="price-bar" href="{% url 'prices' %}"><b data-i18n="nav.prices">Нархи тилло</b><span>{% for purity, price in rates.items %}{% if purity == "585" %}585: {{ price|floatformat:0 }} <span data-i18n="unit.perGram">сомонӣ/г</span>{% endif %}{% endfor %}</span><svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+  {% endif %}
+</header>
+
+<div class="mobile-nav" id="mobileNav" hidden>
+  <nav aria-label="Менюи мобилӣ">
+    <a href="{{ root }}#home" data-i18n="nav.home">Асосӣ</a>
+    <a class="nav-price" href="{% url 'prices' %}" data-i18n="nav.prices">Нархи тилло</a>
+    <a href="{{ root }}#about" data-i18n="nav.about">Дар бораи мо</a>
+    <a href="{{ root }}#collections" data-i18n="nav.collections">Категорияҳо</a>
+    <a href="{{ root }}#catalog" data-i18n="nav.catalog">Коллексия</a>
+    <a href="{{ root }}#tools" data-i18n="nav.tools">Ҳисобкунак</a>
+    <a href="{{ root }}#process" data-i18n="nav.process">Чӣ гуна харидан</a>
+    <a href="{{ root }}#faq" data-i18n="nav.faq">Саволҳо</a>
+    <a href="{{ root }}#contact" data-i18n="nav.contact">Тамос</a>
+  </nav>
+  <div class="mobile-nav-footer">
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-ghost" type="submit" data-i18n="nav.logout">Баромадан</button></form>
+    {% endif %}
+    <a class="btn btn-gold" href="tel:{{ site.phone_primary }}"><svg aria-hidden="true"><use href="#i-phone"></use></svg>{{ site.phone_primary_display }}</a>
+  </div>
+</div>

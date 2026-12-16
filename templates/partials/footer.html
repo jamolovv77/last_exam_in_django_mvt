@@ -1,0 +1,41 @@
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="{{ root }}#home"><span class="brand-mark">S</span><span class="brand-text">SAIDGOLD<small data-i18n="brand.tag">Душанбе · аз {{ site.founded }}</small></span></a>
+      <p data-i18n="footer.about">Ҷавоҳироти тиллоӣ барои тӯй, туҳфа ва ҳар рӯз. Садбарг Тиҷоратӣ Сентер, Душанбе.</p>
+    </div>
+    <div>
+      <h4 data-i18n="footer.nav">Саҳифаҳо</h4>
+      <ul>
+        <li><a href="{% url 'prices' %}" data-i18n="nav.prices">Нархи тилло</a></li>
+        <li><a href="{{ root }}#about" data-i18n="nav.about">Дар бораи мо</a></li>
+        <li><a href="{{ root }}#catalog" data-i18n="nav.catalog">Коллексия</a></li>
+        <li><a href="{{ root }}#tools" data-i18n="nav.tools">Ҳисобкунак</a></li>
+        <li><a href="{{ root }}#faq" data-i18n="nav.faq">Саволҳо</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 data-i18n="footer.contact">Тамос</h4>
+      <ul>
+        <li><a href="tel:{{ site.phone_primary }}">+992 {{ site.phone_primary_display }}</a></li>
+        <li><a href="tel:{{ site.phone_secondary }}">+992 {{ site.phone_secondary_display }}</a></li>
+        <li><a href="{{ site.map_url }}" target="_blank" rel="noopener" data-i18n="contact.addressV">Садбарг Тиҷоратӣ Сентер, ошёнаи 1</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 data-i18n="footer.social">Шабакаҳо</h4>
+      <div class="footer-socials">
+        <a href="{{ site.whatsapp_url }}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg aria-hidden="true"><use href="#i-whatsapp"></use></svg></a>
+        <a href="{{ site.telegram_url }}" target="_blank" rel="noopener" aria-label="Telegram"><svg aria-hidden="true"><use href="#i-telegram"></use></svg></a>
+        {% if site.instagram_url %}<a href="{{ site.instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true"><use href="#i-instagram"></use></svg></a>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© <span id="year">2026</span> SAIDGOLD · <span data-i18n="footer.rights">Ҳамаи ҳуқуқҳо ҳифз шудаанд</span></span>
+    <a href="{{ root }}#home" data-i18n="footer.top">Ба боло ↑</a>
+  </div>
+</footer>
+
+<a class="fab-whatsapp" href="{{ site.whatsapp_url }}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg aria-hidden="true"><use href="#i-whatsapp"></use></svg></a>
+<button class="to-top" id="toTop" type="button" aria-label="Ба боло"><svg aria-hidden="true"><use href="#i-arrow"></use></svg></button>

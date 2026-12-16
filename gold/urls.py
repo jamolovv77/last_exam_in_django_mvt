@@ -3,8 +3,8 @@ from django.views.generic.base import RedirectView
 
 from . import panel
 from .views import (
-    catalog, contact, home, media_file, product_detail, robots_txt, sign_out,
-    sitemap_xml, status,
+    catalog, contact, home, media_file, prices, prices_history, prices_now,
+    product_detail, robots_txt, sign_out, sitemap_xml, status,
 )
 
 urlpatterns = [
@@ -13,6 +13,9 @@ urlpatterns = [
     path("home/", RedirectView.as_view(pattern_name="home", permanent=True)),
     path("catalog/", catalog, name="catalog"),
     path("product/<int:product_id>/", product_detail, name="product-detail"),
+    path("narkh/", prices, name="prices"),
+    path("narkh/now.json", prices_now, name="prices-now"),
+    path("narkh/history.json", prices_history, name="prices-history"),
     path("contact/", contact, name="contact"),
     # The shop has no customer accounts; old links to these pages open the home page.
     path("registration/", RedirectView.as_view(pattern_name="home")),

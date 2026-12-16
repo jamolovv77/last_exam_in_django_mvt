@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Нархи тилло имрӯз дар Душанбе — нуқра, платина, курс · SAIDGOLD{% endblock %}
+{% block description %}Нархи тилло имрӯз бо сомонӣ{% if main_rate %}: 585 — {{ main_rate|floatformat:0 }} сомонӣ барои 1 грамм{% endif %}. Нуқра, платина, палладий ва курси асъор, бо графики яксола. SAIDGOLD, Душанбе.{% endblock %}
+{% block og_title %}Нархи тилло имрӯз — SAIDGOLD{% endblock %}
+{% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/prices.css' %}">{% endblock %}
+{% block body_class %}prices-page{% endblock %}
+
+{% block body %}
+{% include "partials/icons.html" %}
+<a class="skip-link" href="#main" data-i18n="skip">Гузариш ба мундариҷа</a>
+{% url 'home' as home_url %}
+{% include "partials/header.html" with root=home_url on_prices=True %}
+
+<main id="main" class="container prices">
+  <div class="prices-head">
+    <div>
+      <h1 data-i18n="price.title">Нархи тилло имрӯз</h1>
+      <p class="live" id="live"><i aria-hidden="true"></i><span id="updated"></span></p>
+    </div>
+    <div class="segmented" role="group" aria-label="Воҳид" data-i18n-aria="price.unitAria">
+      <button type="button" data-unit="som" aria-pressed="true" data-i18n="price.unitSom">Сомонӣ · 1 грамм</button>
+      <button type="button" data-unit="usd" aria-pressed="false" data-i18n="price.unitUsd">Доллар · 1 унсия</button>
+    </div>
+  </div>
+
+  <div class="prices-grid">
+    <section class="price-card chart-card" id="chartCard" aria-labelledby="mainName">
+      <h2 id="mainName">Тилло</h2>
+      <p class="main-price"><strong id="mainPrice">—</strong> <span id="mainUnit"></span></p>
+      <p class="main-change"><span class="change" id="mainChange"></span> <small id="sinceYesterday" data-i18n="price.since" hidden>аз дирӯз</small></p>
+
+      <div class="segmented periods" role="group" aria-label="Давра" data-i18n-aria="price.periodAria">
+        <button type="button" data-period="7" aria-pressed="false" data-i18n="price.week">Ҳафта</button>
+        <button type="button" data-period="30" aria-pressed="true" data-i18n="price.month">Моҳ</button>
+        <button type="button" data-period="91" aria-pressed="false" data-i18n="price.quarter">3 моҳ</button>
+        <button type="button" data-period="365" aria-pressed="false" data-i18n="price.year">Сол</button>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart" id="chart" role="img" tabindex="0"></div>
+        <div class="chart-tip" id="chartTip" hidden><strong></strong><span></span></div>
+        <p class="chart-empty" id="chartEmpty" data-i18n="price.chartWait">График бор шуда истодааст…</p>
+      </div>
+      <dl class="range" id="chartRange" hidden>
+        <div><dt data-i18n="price.low">Арзонтарин</dt><dd id="rangeLow"></dd></div>
+        <div><dt data-i18n="price.high">Қиматтарин</dt><dd id="rangeHigh"></dd></div>
+      </dl>
+    </section>
+
+    <section class="metals" aria-label="Металлҳо" data-i18n-aria="price.metalsAria">
+      {% for symbol, name, short in metals %}
+      <button class="metal" type="button" data-metal="{{ symbol }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
+        <span class="metal-coin metal-{{ symbol|lower }}" aria-hidden="true">{{ short }}</span>
+        <span class="metal-title"><span class="metal-name">{{ name }}</span><span class="metal-spark"></span></span>
+        <span class="metal-value"><b class="metal-price">—</b><span class="change"></span></span>
+      </button>
+      {% endfor %}
+      <a class="metal metal-diamond" href="{{ site.whatsapp_url }}?text={{ 'Салом! Нархи бриллиантро пурсиданӣ ҳастам.'|urlencode }}" target="_blank" rel="noopener">
+        <span class="metal-coin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M7 4h10l4 5-9 11L3 9z M3 9h18 M9.5 9 12 20l2.5-11L12 4z"/></svg></span>
+        <span class="metal-title"><span class="metal-name" data-i18n="price.diamond">Бриллиант</span><small data-i18n="price.diamondText">Нархи ягона надорад: аз вазн (карат), ранг, софӣ ва буриш вобаста аст.</small></span>
+        <span class="metal-ask" data-i18n="price.ask">Пурсидан</span>
+      </a>
+    </section>
+
+    <section class="price-card">
+      <h2 data-i18n="price.purityTitle">Тилло аз рӯи намуна</h2>
+      <p class="card-note" data-i18n="price.purityNote">Барои 1 грамм, бе кори усто</p>
+      <dl class="rows">
+        {% for purity in purities %}<div data-purity="{{ purity }}"><dt>{{ purity }}</dt><dd><b>—</b></dd></div>{% endfor %}
+      </dl>
+      <a class="btn btn-gold btn-block" href="{{ home_url }}#tools" data-i18n="price.toCalc">Бо вазни худ ҳисоб кардан</a>
+    </section>
+
+    <div class="side">
+      <section class="price-card" id="currencies" hidden>
+        <h2 data-i18n="price.moneyTitle">Курси асъор</h2>
+        <p class="card-note" data-i18n="price.moneyNote">Бонки миллии Тоҷикистон</p>
+        <dl class="rows">
+          <div data-currency="USD"><dt data-i18n="price.usd">1 доллар</dt><dd><span class="change"></span><b>—</b></dd></div>
+          <div data-currency="EUR"><dt data-i18n="price.eur">1 евро</dt><dd><span class="change"></span><b>—</b></dd></div>
+          <div data-currency="RUB"><dt data-i18n="price.rub">1 рубл</dt><dd><span class="change"></span><b>—</b></dd></div>
+          <div data-currency="CNY"><dt data-i18n="price.cny">1 юан</dt><dd><span class="change"></span><b>—</b></dd></div>
+        </dl>
+      </section>
+      <section class="price-card" id="daysBox" hidden>
+        <h2><span id="daysMetal"></span> · <span data-i18n="price.daysTitle">7 рӯзи охир</span></h2>
+        <table class="days"><tbody id="days"></tbody></table>
+      </section>
+    </div>
+  </div>
+
+  <p class="disclaimer" data-i18n="price.note">Ин нархҳои бозори ҷаҳонӣ барои маълумот мебошанд. Нархи маҳсулот дар мағоза аз тарҳ ва кори усто низ вобаста аст.</p>
+  <noscript><p class="disclaimer">Барои дидани нархҳо JavaScript-ро фаъол кунед.</p></noscript>
+</main>
+
+{% include "partials/footer.html" with root=home_url %}
+{{ price_data|json_script:"price-data" }}
+<script type="module" src="{% static 'js/prices.js' %}"></script>
+{% endblock %}

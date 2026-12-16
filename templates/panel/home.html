@@ -12,7 +12,7 @@
   <a class="action main" href="{% url 'panel-product-new' %}"><b>＋ Маҳсулоти нав</b><span>Акс, ном, вазн ва нархро нависед</span></a>
   <a class="action" href="{% url 'panel-category-new' %}"><b>＋ Категорияи нав</b><span>Масалан: Дастпона, Занҷир</span></a>
   <a class="action" href="{% url 'panel-rates' %}"><b>Нархи тилло</b>
-    <span>{% if main_rate %}585: {{ main_rate.price_per_gram|floatformat:0 }} сомонӣ барои 1 грамм · {% if shop.auto_rates %}худкор{% else %}дастӣ{% endif %}{% else %}Ҳанӯз навишта нашудааст{% endif %}</span></a>
+    <span>{% if main_rate %}585: {{ main_rate|floatformat:0 }} сомонӣ барои 1 грамм · {% if shop.auto_rates %}худкор{% else %}дастӣ{% endif %}{% else %}Ҳанӯз навишта нашудааст{% endif %}</span></a>
 </div>
 
 {% if requests %}

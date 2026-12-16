@@ -97,6 +97,21 @@ const RU = {
   "footer.rights": "Все права защищены", "footer.top": "Наверх ↑",
   "fav.title": "Избранное", "fav.send": "Отправить список в WhatsApp",
 
+  // Live prices page
+  "nav.prices": "Цена золота",
+  "price.title": "Цена золота сегодня", "price.unitAria": "Единица", "price.periodAria": "Период",
+  "price.metalsAria": "Металлы", "price.unitSom": "Сомони · 1 грамм", "price.unitUsd": "Доллар · 1 унция",
+  "price.since": "со вчера", "price.week": "Неделя", "price.month": "Месяц", "price.quarter": "3 мес.", "price.year": "Год",
+  "price.chartWait": "График загружается…", "price.low": "Самая низкая", "price.high": "Самая высокая",
+  "price.diamond": "Бриллиант",
+  "price.diamondText": "Единой цены нет: зависит от веса (карат), цвета, чистоты и огранки.", "price.ask": "Спросить",
+  "price.purityTitle": "Золото по пробам", "price.purityNote": "За 1 грамм, без работы мастера",
+  "price.toCalc": "Посчитать по своему весу",
+  "price.moneyTitle": "Курс валют", "price.moneyNote": "Национальный банк Таджикистана",
+  "price.usd": "1 доллар", "price.eur": "1 евро", "price.rub": "1 рубль", "price.cny": "1 юань",
+  "price.daysTitle": "последние 7 дней",
+  "price.note": "Это цены мирового рынка для справки. Цена изделия в магазине зависит также от дизайна и работы мастера.",
+
   // 404 page
   "auth.back": "На главную",
 };
@@ -120,6 +135,10 @@ const DYNAMIC = {
     "wa.list": "Салом! Ба ман ин маҳсулот писанд омаданд:",
     "calc.pure": "Тиллои соф: {g} г", "calc.rateFrom": "Нархи имрӯза барои {p}",
     "calc.rateNone": "Нархи 1 граммро аз мағоза пурсед ва ин ҷо нависед.",
+    "metal.XAU": "Тилло", "metal.XAG": "Нуқра", "metal.XPT": "Платина", "metal.XPD": "Палладий",
+    "price.perGram": "барои 1 грамм", "price.perOunce": "барои 1 унсия (31,1 г)", "price.now": "Ҳозир",
+    "price.live": "Зинда · {time}", "price.updated": "Навсозӣ: {time}", "price.waiting": "Нархҳо бор шуда истодаанд…",
+    "price.chartAria": "Графики {name}: арзонтарин {low}, қиматтарин {high}, ҳозир {now}",
     "form.sending": "Фиристода истодааст…", "form.ok": "Ташаккур! Мо ба зудӣ ба шумо занг мезанем.",
     "form.fail": "Хатогӣ рӯй дод. Лутфан занг занед ё дар WhatsApp нависед.",
     "form.errName": "Номи худро нависед.", "form.errPhone": "Рақамро дуруст нависед, масалан 918 70 10 01.",
@@ -141,6 +160,10 @@ const DYNAMIC = {
     "wa.list": "Здравствуйте! Мне понравились эти изделия:",
     "calc.pure": "Чистое золото: {g} г", "calc.rateFrom": "Сегодняшняя цена для {p}",
     "calc.rateNone": "Узнайте цену за 1 грамм в магазине и введите её здесь.",
+    "metal.XAU": "Золото", "metal.XAG": "Серебро", "metal.XPT": "Платина", "metal.XPD": "Палладий",
+    "price.perGram": "за 1 грамм", "price.perOunce": "за 1 унцию (31,1 г)", "price.now": "Сейчас",
+    "price.live": "Онлайн · {time}", "price.updated": "Обновлено: {time}", "price.waiting": "Цены загружаются…",
+    "price.chartAria": "График {name}: минимум {low}, максимум {high}, сейчас {now}",
     "form.sending": "Отправка…", "form.ok": "Спасибо! Мы скоро вам перезвоним.",
     "form.fail": "Произошла ошибка. Пожалуйста, позвоните или напишите в WhatsApp.",
     "form.errName": "Укажите ваше имя.", "form.errPhone": "Введите номер правильно, например 918 70 10 01.",

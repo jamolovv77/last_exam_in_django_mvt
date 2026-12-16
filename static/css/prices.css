@@ -1,0 +1,101 @@
+/* SAIDGOLD — live prices page (/narkh/). Uses the tokens of main.css. */
+.prices-page { --up: #6cc9a1; --down: #f0937f; }
+.prices { padding-block: calc(var(--header-h) + 28px) 70px; }
+.prices h1 { font-size: clamp(2rem, 5vw, 3.2rem); }
+.prices h2 { font: 600 1.15rem/1.3 var(--sans); letter-spacing: 0; }
+
+.prices-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 18px; margin-bottom: 24px; }
+.live { display: flex; align-items: center; gap: 9px; min-height: 1.5em; margin: 10px 0 0; color: var(--muted); font-size: .92rem; }
+.live i { width: 9px; height: 9px; border-radius: 50%; background: var(--up); animation: pulse 2s ease-in-out infinite; }
+.live.is-old i { background: var(--muted); animation: none; }
+
+.segmented { display: inline-flex; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2); }
+.segmented button { min-height: 44px; padding: 0 16px; border-radius: 10px; color: var(--muted); font-size: .92rem; font-weight: 600; transition: background-color .2s, color .2s; }
+.segmented button[aria-pressed="true"] { background: var(--gold); color: #1a1107; }
+
+.prices-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.price-card { padding: clamp(18px, 2.4vw, 28px); border: 1px solid var(--line); border-radius: 22px; background: var(--surface); }
+.chart-card { scroll-margin-top: calc(var(--header-h) + 12px); }
+.main-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0 2px; }
+.main-price strong { font: 700 clamp(2.1rem, 6vw, 3.2rem)/1.1 var(--sans); letter-spacing: -.02em; }
+.main-price span, .main-change small, .card-note { color: var(--muted); font-size: .92rem; }
+.main-change { min-height: 1.6em; margin: 0 0 18px; }
+.change { font-size: .92rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.change.up { color: var(--up); }
+.change.down { color: var(--down); }
+.change.flat { color: var(--muted); }
+
+.periods { display: flex; }
+.periods button { flex: 1; padding: 0 8px; }
+.chart-wrap { position: relative; margin-top: 16px; }
+.chart { height: clamp(220px, 34vw, 320px); border-radius: 10px; cursor: crosshair; touch-action: pan-y; }
+.chart svg { width: 100%; height: 100%; max-width: none; overflow: visible; }
+.chart .grid { stroke: rgb(233 201 140 / 11%); }
+.chart .axis { fill: var(--muted); font: 500 12px var(--sans); font-variant-numeric: tabular-nums; }
+.chart .line { fill: none; stroke: var(--gold); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .area { fill: var(--gold); opacity: .1; }
+.chart .cross { stroke: var(--muted); }
+.chart .dot { fill: var(--gold-hi); stroke: var(--surface); stroke-width: 2; }
+.chart-tip {
+  position: absolute; top: -8px; z-index: 2; display: grid; padding: 7px 13px; border: 1px solid var(--line-strong); border-radius: 11px;
+  background: var(--surface-2); box-shadow: 0 10px 26px rgb(0 0 0 / 45%); text-align: center; white-space: nowrap; pointer-events: none; transform: translateX(-50%);
+}
+.chart-tip span { color: var(--muted); font-size: .8rem; }
+.chart-empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted); }
+.range { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+.range div:last-child { text-align: right; }
+.range dt { color: var(--muted); font-size: .85rem; }
+.range dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.metals { display: grid; gap: 10px; }
+.metal {
+  display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; min-height: 78px; padding: 12px 16px;
+  border: 1px solid var(--line); border-radius: 18px; background: var(--surface); text-align: left;
+  transition: border-color .2s, background-color .2s, transform .15s;
+}
+.metal:hover { border-color: var(--line-strong); }
+.metal:active { transform: scale(.985); }
+.metal[aria-pressed="true"] { border-color: var(--gold); background: var(--surface-2); }
+.metal-coin { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, #f6dc9b, #b5802f); color: #2a1b06; font-weight: 700; }
+.metal-xag { background: linear-gradient(135deg, #f4f5f7, #9ca3ad); color: #20242a; }
+.metal-xpt { background: linear-gradient(135deg, #e6edf0, #86979f); color: #1b2529; }
+.metal-xpd { background: linear-gradient(135deg, #e9e2dc, #978a80); color: #2a231d; }
+.metal-diamond .metal-coin { background: linear-gradient(135deg, #e4f4fb, #8fbfd4); color: #12303d; }
+.metal-diamond svg { width: 24px; height: 24px; }
+.metal-title { display: grid; gap: 2px; }
+.metal-name { font-size: 1.05rem; font-weight: 600; }
+.metal-title small { color: var(--muted); font-size: .82rem; line-height: 1.4; }
+.metal-spark { display: block; width: 90px; height: 30px; }
+.metal-spark svg { width: 90px; height: 30px; }
+.spark { fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.metal-value { display: grid; justify-items: end; gap: 2px; }
+.metal-price { font-size: 1.12rem; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.metal-price.pop { animation: priceFlash 1s var(--ease); }
+.metal-ask { color: var(--gold-hi); font-size: .92rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+.side { display: grid; gap: 18px; }
+.card-note { margin: 2px 0 10px; }
+.rows { margin: 0; }
+.rows > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; border-top: 1px solid var(--line); }
+.rows dt { font-weight: 600; }
+.rows dd { display: flex; align-items: baseline; gap: 12px; margin: 0; font-variant-numeric: tabular-nums; }
+.price-card .btn { margin-top: 16px; }
+.days { width: 100%; margin-top: 8px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.days th, .days td { height: 42px; border-top: 1px solid var(--line); text-align: left; font-weight: 500; }
+.days th { color: var(--muted); }
+.days td { text-align: right; font-weight: 600; }
+.disclaimer { max-width: 760px; margin: 26px 0 0; color: var(--muted); font-size: .88rem; }
+
+@keyframes priceFlash { 25% { color: var(--gold-hi); transform: scale(1.05); } }
+
+@media (max-width: 980px) {
+  .prices-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .prices { padding-block: calc(var(--header-h) + 18px) 90px; }
+  .prices-head { gap: 14px; margin-bottom: 16px; }
+  .prices-head .segmented { display: flex; width: 100%; }
+  .prices-head .segmented button { flex: 1; padding: 0 6px; }
+  .prices-grid { gap: 12px; }
+  .metal { gap: 12px; padding: 12px 14px; }
+}

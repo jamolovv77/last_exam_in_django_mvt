@@ -108,7 +108,7 @@ def home(request):
         "categories": [_with_cover(category) for category in categories],
         "requests": ContactRequest.objects.filter(is_processed=False)[:30],
         "shop": ShopSettings.load(),
-        "main_rate": GoldRate.objects.filter(purity="585").first(),
+        "main_rate": rates.current_rates().get("585"),
         # Render without a separate database: everything vanishes on a restart.
         "data_at_risk": bool(os.getenv("RENDER_EXTERNAL_HOSTNAME")) and connection.vendor == "sqlite",
     })
@@ -129,7 +129,7 @@ def product_edit(request, pk=None):
     return render(request, "panel/product_form.html", {
         "form": form,
         "product": product,
-        "rates": {rate.purity: float(rate.price_per_gram) for rate in GoldRate.objects.all()},
+        "rates": {purity: float(price) for purity, price in rates.current_rates().items()},
     })
 
 
@@ -177,7 +177,7 @@ def category_delete(request, pk):
 
 @owner_only
 def rates_edit(request):
-    current = {rate.purity: rate.price_per_gram for rate in GoldRate.objects.all()}
+    current = rates.current_rates()
     form = RatesForm(request.POST or None, instance=ShopSettings.load(), current=current)
     if request.method == "POST" and form.is_valid():
         if form.save().auto_rates:

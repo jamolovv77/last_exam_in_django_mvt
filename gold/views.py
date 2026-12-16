@@ -9,12 +9,15 @@ from django.db import connection
 from django.db.models import Count, F, Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
+from . import metals
 from .forms import ContactForm
-from .models import Category, GoldRate, Product, ShopSettings, StoredFile, Testimonial
+from .models import Category, Product, ShopSettings, StoredFile, Testimonial
 from .panel import panel_ready
+from .rates import PURITIES, current_rates
 from .showcase import DEFAULT_CATEGORY_PHOTO, SHOWCASE, photo_url
 
 logger = logging.getLogger(__name__)
@@ -99,7 +102,7 @@ def _storefront_context(request):
     with_items = {p["category"] for p in products_data}
     categories_data = [c for c in categories_data if c["slug"] in with_items]
 
-    rates = {rate.purity: _number(rate.price_per_gram) for rate in GoldRate.objects.all()}
+    rates = {purity: _number(price) for purity, price in current_rates().items()}
     years = max(timezone.now().year - settings.SITE["founded"], 1)
     return {
         "store_data": {
@@ -191,6 +194,40 @@ def contact(request):
         return JsonResponse({"ok": True})
     messages.success(request, "Ташаккур! Мо ба зудӣ ба шумо занг мезанем.")
     return redirect("/#contact")
+
+
+@require_GET
+def prices(request):
+    """Live prices of gold, silver and other metals."""
+    shop = ShopSettings.load()
+    rates = {purity: _number(price) for purity, price in current_rates().items()}
+    return render(request, "prices.html", {
+        "metals": [("XAU", "Тилло", "Au"), ("XAG", "Нуқра", "Ag"),
+                   ("XPT", "Платина", "Pt"), ("XPD", "Палладий", "Pd")],
+        "purities": PURITIES,
+        "main_rate": rates.get("585"),
+        "price_data": {
+            "now": metals.snapshot(),
+            "shop": {"auto": shop.auto_rates, "markup": _number(shop.markup_percent), "rates": rates},
+            "nowUrl": reverse("prices-now"), "historyUrl": reverse("prices-history"),
+        },
+    })
+
+
+@require_GET
+def prices_now(request):
+    response = JsonResponse(metals.snapshot())
+    response["Cache-Control"] = "no-store"
+    return response
+
+
+@require_GET
+def prices_history(request):
+    days = metals.history()
+    response = JsonResponse({"days": days})
+    # Just after a restart the list is still short: browsers must not keep it.
+    response["Cache-Control"] = "public, max-age=1800" if len(days) > 60 else "no-store"
+    return response
 
 
 @require_GET
