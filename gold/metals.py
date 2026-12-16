@@ -9,6 +9,7 @@ fawazahmed0/currency-api (one price per day, for the charts).
 """
 import json
 import logging
+import os
 import re
 import threading
 import time
@@ -33,7 +34,7 @@ DAILY_DAYS, ALL_DAYS = 92, 365                 # older than 92 days: one point a
 MAX_JUMP = 0.25                                # a bigger change in a day is a mistake of the source
 
 _lock = threading.Lock()
-_started = threading.Event()
+_thread = None
 _live = {"metals": {}, "updated": None, "currencies": {}}
 _history = {}                                  # "2026-12-15" -> [XAU, XAG, XPT, XPD, somoni per dollar]
 
@@ -160,10 +161,32 @@ def _loop():
         pause.wait(15)
 
 
+def running():
+    return _thread is not None and _thread.is_alive()
+
+
+def _launch():
+    global _thread
+    _thread = threading.Thread(target=_loop, name="metal-prices", daemon=True)
+    _thread.start()
+
+
+def _after_fork():
+    """Threads do not survive a fork, so a gunicorn worker needs its own one."""
+    global _lock
+    _lock = threading.Lock()  # the parent could have been holding it
+    _launch()
+
+
 def start():
-    """Start the background thread once per process (called from wsgi.py)."""
-    if _started.is_set():
+    """Start the background thread once per process (called from wsgi.py).
+
+    With "gunicorn --preload" wsgi.py runs only in the master process, while the
+    visitors are served by its forked workers: the hook starts the thread there too.
+    """
+    if running():
         return False
-    _started.set()
-    threading.Thread(target=_loop, name="metal-prices", daemon=True).start()
+    if _thread is None and hasattr(os, "register_at_fork"):
+        os.register_at_fork(after_in_child=_after_fork)
+    _launch()
     return True

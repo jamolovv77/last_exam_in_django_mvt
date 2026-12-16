@@ -247,6 +247,8 @@ def status(request):
         "photos_in_database": settings.MEDIA_IN_DB,
         "owner_page_ready": panel_ready(),
         "gold_price_updated": ShopSettings.load().rates_checked_at,
+        "live_prices": {"running": metals.running(), "updated": metals.snapshot()["updated"],
+                        "days": len(metals.history())},
     })
 
 

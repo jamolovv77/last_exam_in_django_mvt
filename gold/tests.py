@@ -355,6 +355,15 @@ class PricesPageTests(TestCase):
             self.client.get("/narkh/now.json")
             self.client.get("/narkh/history.json")
 
+    def test_forked_worker_gets_its_own_thread(self):
+        self.addCleanup(setattr, metals, "_thread", None)
+        with mock.patch("gold.metals._loop") as loop:
+            metals._lock.acquire()  # held by the parent at the moment of the fork
+            metals._after_fork()
+            metals._thread.join(5)
+        loop.assert_called_once()
+        self.assertEqual(metals.history(), [])  # the lock is free again
+
     def test_strange_price_is_ignored(self):
         self.load(gold=9000)
         self.assertEqual(metals.snapshot()["metals"]["XAU"], {"usd": 4000.0, "before": None})
