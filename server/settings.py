@@ -93,6 +93,9 @@ if os.getenv("DATABASE_URL"):
         conn_max_age=600,
         conn_health_checks=True,
     )
+    # A pooled address (Neon "-pooler") cannot keep server-side cursors open.
+    if "-pooler" in os.getenv("DATABASE_URL", ""):
+        DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
